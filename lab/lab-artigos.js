@@ -1,0 +1,265 @@
+// =====================================================================
+//  LAB — ARTIGOS
+//  Arquivo gerado pelo Lab Editor (lab-editor.html). Prefira editar por lá.
+//  Se editar à mão: mantenha o formato abaixo. Comentários dentro da
+//  lista são apagados quando o editor salvar.
+//
+//  CAMPOS: slug, titulo, tipo, data ("AAAA-MM-DD"), ext, capa, resumo,
+//          corpo (HTML — inclui os botões Download / Acessar)
+//          ativo: false  → artigo oculto no site (continua no arquivo)
+//          <template data-off>…</template> → trecho oculto no site
+// =====================================================================
+
+var LAB_DATA = { build: 12, salvo: "2026-11-21", editor: "0.5.0" };
+
+var ARTIGOS = [
+
+  {
+    slug: "scale-composition",
+    titulo: "Scale Composition — now with layer styles",
+    tipo: "Script",
+    data: "2026-11-21",
+    ext: ".jsx",
+    capa: "",
+    resumo: "Adobe's Scale Composition script, fixed so strokes, shadows and glows from layer styles scale with the comp.",
+    corpo: `
+      <p>After Effects ships with a script that scales a whole comp — but layer styles don't follow. Scale a 1080p comp to 4K and every stroke, drop shadow and glow stays the same pixel size, so the design falls apart.</p>
+      <p>This version does everything the original does (comp size, every layer, camera zoom) and also multiplies the pixel values of the layer styles by the same factor.</p>
+      <h3>What gets adjusted</h3>
+      <ul><li><strong>Stroke</strong> — Size</li><li><strong>Drop Shadow / Inner Shadow</strong> — Distance, Size</li><li><strong>Outer Glow / Inner Glow</strong> — Size</li><li><strong>Bevel and Emboss</strong> — Size, Soften</li><li><strong>Satin</strong> — Distance, Size</li><li><strong>Pattern Overlay</strong> — Scale, Offset</li></ul>
+      <p>Keyframes are scaled too. Percentages (Spread, Choke, Opacity…) are left alone.</p>
+      <h3>How to use</h3>
+      <ol><li>Open the comp you want to scale.</li><li>In After Effects: <em>File → Scripts → Run Script File…</em> and pick <code>scale-composition.jsx</code>.</li><li>Choose a new scale factor, width or height and click <strong>Scale</strong>. Everything goes into a single undo.</li></ol>
+      <p>To keep it as a dockable panel, copy the file into the <code>Scripts/ScriptUI Panels</code> folder of After Effects and open it from the <em>Window</em> menu.</p>
+      <h3>Good to know</h3>
+      <ul><li>Properties driven by expressions are skipped — the panel tells you how many.</li><li>If a value would go past the limit After Effects accepts (e.g. Stroke Size below 1 px), it stays at the limit.</li><li>Based on Adobe's native <em>Scale Composition.jsx</em>.</li></ul>
+      <div class="baixar" data-cta="download"><a href="https://github.com/aviladotmov/downloads-site/blob/main/scripts/scale-composition.jsx" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .jsx</a><span>After Effects • 12 KB • free</span></div>
+    `
+  },
+
+  {
+    slug: "caption-to-mogrt-copia",
+    titulo: "Captions ⇄ MOGRT — Premiere plugin (cópia)",
+    tipo: "Plugin",
+    data: "2026-11-21",
+    ext: "UXP",
+    capa: "",
+    resumo: "Convert a caption track into Motion Graphics text layers (and back) without retyping a word.",
+    corpo: `
+      <p>Every social cut ends with someone asking to restyle the subtitles. This panel converts each caption into an editable MOGRT layer, keeping timing.</p>
+      <div class="video"><iframe src="https://player.vimeo.com/video/1243748481" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+      <h3>Requirements</h3>
+      <p>Premiere Pro 2025 or newer. Install the <code>.ccx</code> by double-clicking it.</p>
+      <div class="baixar" data-cta="download"><a href="#" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .ccx</a><span>Premiere 2025+ • beta</span></div>
+    `
+  },
+
+  {
+    slug: "film-grain-pack-copia",
+    titulo: "Animov Studio",
+    tipo: "Software",
+    data: "2026-11-19",
+    ext: ".mov",
+    capa: "",
+    capaVideo: "https://vimeo.com/1248240420/e4118c0759?share=copy",
+    resumo: "A new suite \"narrative first\"",
+    corpo: `
+      <p>I scanned these grains from leftover film stock while testing a look for a music video. They loop seamlessly and come in 4K ProRes 422.</p>
+      <div class="baixar" data-cta="link"><a href="avila.mov/lab/anima" target="_blank" rel="noopener">Acessar Animov<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      <h3>What's inside</h3>
+      <ul><li>6 × 16mm (fine, medium, heavy)</li><li>6 × 35mm (fine, medium, heavy)</li><li>Premiere and After Effects compatible</li></ul>
+      <h3>How to use</h3>
+      <p>Put the clip on the top track, set the blend mode to <code>Overlay</code> or <code>Soft Light</code> and lower opacity to taste.</p>
+    `
+  },
+
+  {
+    slug: "film-grain-pack",
+    titulo: "Film Grain Pack — 12 scanned grains",
+    tipo: "Preset",
+    data: "2026-11-18",
+    ativo: false,
+    ext: ".mov",
+    capa: "",
+    resumo: "Twelve real 16mm and 35mm grain scans, loopable, ready to drop on top of any timeline in overlay mode.",
+    corpo: `
+      <p>I scanned these grains from leftover film stock while testing a look for a music video. They loop seamlessly and come in 4K ProRes 422.</p>
+      <h3>What's inside</h3>
+      <ul><li>6 × 16mm (fine, medium, heavy)</li><li>6 × 35mm (fine, medium, heavy)</li><li>Premiere and After Effects compatible</li></ul>
+      <h3>How to use</h3>
+      <p>Put the clip on the top track, set the blend mode to <code>Overlay</code> or <code>Soft Light</code> and lower opacity to taste.</p>
+      <div class="baixar" data-cta="download"><a href="#" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download pack</a><span>ProRes 422 • 1.2 GB</span></div>
+    `
+  },
+
+  {
+    slug: "braw-rec709-luts",
+    titulo: "BMPCC4K Film → Rec.709 LUTs",
+    tipo: "LUT",
+    data: "2026-11-02",
+    ativo: false,
+    ext: ".cube",
+    capa: "",
+    resumo: "The conversion LUTs I use on every Pocket 4K job — a neutral one and two looks with gentle roll-off.",
+    corpo: `
+      <p>Three LUTs built for Blackmagic Film Gen 5. Use them as a starting point, not a finished grade.</p>
+      <ul><li><strong>Neutral</strong> — clean technical conversion</li><li><strong>Soft</strong> — lower contrast, warmer highlights</li><li><strong>Punch</strong> — denser blacks for music videos</li></ul>
+      <div class="baixar" data-cta="download"><a href="#" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .cube</a><span>3 LUTs • 33pt • 2 MB</span></div>
+    `
+  },
+
+  {
+    slug: "caption-to-mogrt",
+    titulo: "Captions ⇄ MOGRT — Premiere plugin",
+    tipo: "Plugin",
+    data: "2026-10-21",
+    ativo: false,
+    ext: "UXP",
+    capa: "",
+    resumo: "Convert a caption track into Motion Graphics text layers (and back) without retyping a word.",
+    corpo: `
+      <p>Every social cut ends with someone asking to restyle the subtitles. This panel converts each caption into an editable MOGRT layer, keeping timing.</p>
+      <div class="video"><iframe src="https://player.vimeo.com/video/1243748481" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+      <h3>Requirements</h3>
+      <p>Premiere Pro 2025 or newer. Install the <code>.ccx</code> by double-clicking it.</p>
+      <div class="baixar" data-cta="download"><a href="#" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .ccx</a><span>Premiere 2025+ • beta</span></div>
+    `
+  },
+
+  {
+    slug: "how-i-name-my-files",
+    titulo: "How I name and version my project files",
+    tipo: "Note",
+    data: "2026-10-10",
+    ativo: false,
+    ext: "Aa",
+    capa: "",
+    resumo: "No more final_final_v3. The tiny naming system I use for edits, scripts and tools.",
+    corpo: `
+      <p>A short note on the folder and naming structure I use across jobs — it saves me every time a client comes back six months later.</p>
+      <h3>The rules</h3>
+      <ol><li>Lowercase, no spaces, no dates in the name.</li><li>One &quot;live&quot; file with a fixed name.</li><li>Every delivered version archived with a number.</li></ol>
+    `
+  },
+
+  {
+    slug: "variable-stroke",
+    titulo: "Variable Width Stroke for After Effects",
+    tipo: "Tool",
+    data: "2026-09-28",
+    ativo: false,
+    ext: ".jsx",
+    capa: "",
+    resumo: "Illustrator's Width Tool, but animated: control stroke thickness per point on any shape layer.",
+    corpo: `
+      <p>A ScriptUI panel that rebuilds a stroke as a filled shape and gives you a slider for every vertex.</p>
+      <p>Still rough around the edges — feedback welcome.</p>
+      <div class="baixar" data-cta="download"><a href="#" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .jsx</a><span>After Effects 2023+</span></div>
+    `
+  },
+
+  {
+    slug: "vhs-look-experiment",
+    titulo: "Recreating a VHS camcorder look, honestly",
+    tipo: "Experiment",
+    data: "2026-09-12",
+    ativo: false,
+    ext: "VHS",
+    capa: "",
+    resumo: "Chroma bleed, head-switching noise and tape wobble — built from scratch, compared with a real tape.",
+    corpo: `
+      <p>Side-by-side tests between a real VHS-C transfer and a stack of effects in After Effects. Spoiler: the wobble is the hardest part.</p>
+      <div class="video"><iframe src="https://player.vimeo.com/video/1243748481" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+    `
+  },
+
+  {
+    slug: "kinetic-type-template",
+    titulo: "Kinetic Type — 20 text animations",
+    tipo: "Template",
+    data: "2026-08-30",
+    ativo: false,
+    ext: ".mogrt",
+    capa: "",
+    resumo: "Twenty text animations I keep reusing on ads, packed as editable MOGRTs.",
+    corpo: `
+      <p>Fonts, colors and timing are all exposed in the Essential Graphics panel.</p>
+      <div class="baixar" data-cta="download"><a href="#" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .mogrt</a><span>20 files • Premiere 2024+</span></div>
+    `
+  },
+
+  {
+    slug: "gif-squeezer",
+    titulo: "GIF Squeezer — color-safe compression",
+    tipo: "Tool",
+    data: "2026-08-14",
+    ativo: false,
+    ext: ".gif",
+    capa: "",
+    resumo: "A browser tool that shrinks GIFs to a target size without wrecking brand colors.",
+    corpo: `
+      <p>Runs 100% in your browser — nothing is uploaded. Lock the palette colors you can't lose and set the max file size.</p>
+      <div class="baixar" data-cta="download"><a href="#" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Open tool</a><span>Web • free</span></div>
+    `
+  },
+
+  {
+    slug: "bounce-rig",
+    titulo: "Bounce & Overshoot animation presets",
+    tipo: "Preset",
+    data: "2026-07-25",
+    ativo: false,
+    ext: ".ffx",
+    capa: "",
+    resumo: "Drop-on expressions for bounce, overshoot and elastic settles — with sliders instead of code.",
+    corpo: `
+      <h3>Como instalar</h3>
+      <ol><li>Download the <code>.ffx</code> files.</li><li>In After Effects: <em>Animation → Apply Animation Preset…</em></li><li>Tweak the sliders in Effect Controls.</li></ol>
+      <div class="baixar" data-cta="download"><a href="#" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .ffx</a><span>6 presets • 40 KB</span></div>
+    `
+  },
+
+  {
+    slug: "music-video-breakdown",
+    titulo: "Breakdown: a no-budget music video in 3 days",
+    tipo: "Note",
+    data: "2026-07-03",
+    ativo: false,
+    ext: "▶",
+    capa: "",
+    resumo: "From raw BRAW to final color — what I'd do again and what I'd never repeat.",
+    corpo: `
+      <p>Shooting plan, edit decisions, and the compositing trick that saved the last scene.</p>
+    `
+  },
+
+  {
+    slug: "lipsync-rig-test",
+    titulo: "2D lip sync from a transcript — first test",
+    tipo: "Experiment",
+    data: "2026-06-18",
+    ativo: false,
+    ext: "A·E·O",
+    capa: "",
+    resumo: "Twelve mouth poses, one rig, and a transcript turned into keyframes automatically.",
+    corpo: `
+      <p>Early test. Timing is 80% there; the remaining 20% is still done by hand.</p>
+    `
+  },
+
+  {
+    slug: "lower-thirds-pack",
+    titulo: "Minimal lower thirds",
+    tipo: "Template",
+    data: "2026-05-29",
+    ativo: false,
+    ext: "L3",
+    capa: "",
+    resumo: "Clean name and title cards for interviews and doc-style edits.",
+    corpo: `
+      <p>Eight variations, all responsive to text length.</p>
+      <div class="baixar" data-cta="download"><a href="#" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .mogrt</a><span>8 files</span></div>
+    `
+  }
+
+];
