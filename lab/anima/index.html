@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Animov Studio
-  v0.15.3 · build 032 · 2026-11-21
+  v0.16.0 · build 033 · 2026-12-20
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -1085,12 +1085,18 @@ header{border-bottom:0;padding:0 10px 0 12px;gap:12px}
 /* v0.14.5 · o menu Import abre por cima dos outros painéis (o painel de mídia não corta mais o menu) */
 #bin{overflow:visible;position:relative;z-index:6}
 #binlist{border-radius:0 0 12px 12px}
+
+/* v0.16.0 · seleção no painel de mídia; seta das pastas maior; régua sem seleção de texto */
+.bi.bsel,.bi.bsel:hover{background:rgba(255,91,36,.13);box-shadow:inset 0 0 0 1px rgba(255,91,36,.55)}
+.bfold .car{width:18px;font-size:14px;line-height:1;text-align:center;color:var(--dim)}
+#ruler,#ruler *,#tlheads,#tlin{user-select:none;-webkit-user-select:none}
+#logoHome{cursor:pointer}
 </style>
 </head>
 <body>
 <div id="app" class="mode-board">
   <header>
-    <div class="logo" title="Animov Studio · Build the story before the edit."><svg class="mark" viewBox="0 0 96 96" aria-hidden="true"><rect x="6" y="30" width="26" height="36" rx="6" fill="#5f5f64"/><rect x="36" y="30" width="26" height="36" rx="6" fill="#9b9ba1"/><rect x="66" y="22" width="26" height="52" rx="7" fill="#ff5b24"/><path d="M75 40l10 8-10 8z" fill="#1a0c06"/></svg><b>Animov</b> <span>Studio</span></div>
+    <div class="logo" id="logoHome" role="button" title="Start screen"><svg class="mark" viewBox="0 0 96 96" aria-hidden="true"><rect x="6" y="30" width="26" height="36" rx="6" fill="#5f5f64"/><rect x="36" y="30" width="26" height="36" rx="6" fill="#9b9ba1"/><rect x="66" y="22" width="26" height="52" rx="7" fill="#ff5b24"/><path d="M75 40l10 8-10 8z" fill="#1a0c06"/></svg><b>Animov</b> <span>Studio</span></div>
     <span class="projname" id="projname" title="Project file"></span>
     <nav class="mwrap" id="mbar"><button data-menu="file">File</button><button data-menu="edit">Edit</button><button data-menu="seq">Sequence</button><button data-menu="view">View</button><button data-menu="help">Help</button><div id="filemenu"></div></nav>
     <div class="seg" id="modesel"><button data-v="board" class="on"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="5" height="4.5" rx="1"/><rect x="9" y="2.5" width="5" height="4.5" rx="1"/><rect x="2" y="9" width="5" height="4.5" rx="1"/><rect x="9" y="9" width="5" height="4.5" rx="1"/></svg>Storyboard</button><button data-v="timeline"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h8M2 8h12M2 12h6"/></svg>Timeline</button></div>
@@ -1311,7 +1317,9 @@ header{border-bottom:0;padding:0 10px 0 12px;gap:12px}
     <span><kbd>Ctrl</kbd><kbd>click</kbd></span><span>Select more than one scene or clip (Shift+click: a range of scenes; drag on an empty area: a box)</span>
     <span><kbd>Ctrl A</kbd></span><span>Select all (in the Timeline, audio clips too)</span>
     <span><kbd>Right-click</kbd></span><span>Scene, clip and track actions (split audio, mute, delete)</span>
-    <span><kbd>Ctrl Z</kbd></span><span>Undo (Ctrl+Shift+Z or Ctrl+Y to redo)</span></div></div>
+    <span><kbd>Ctrl C</kbd></span><span>Copy the selected scenes or audio clips. Ctrl+V pastes them at the playhead: scenes push the next ones forward; audio goes on the same track</span>
+    <span><kbd>Ctrl Z</kbd></span><span>Undo (Ctrl+Shift+Z or Ctrl+Y to redo)</span>
+    <span><kbd>Ctrl S</kbd></span><span>Save (Ctrl+Shift+S: save as a new file)</span></div></div>
   <div class="hsec"><span class="lbl">More you can do</span><ul>
     <li>Export the film as MP4, a storyboard PDF (cover, logo, footer), a script PDF or XML for Premiere and DaVinci.</li>
     <li>Notes (scene name, version, action, voice-over, on-screen text) can be burned into the MP4 with timecode, or go into the XML as markers or as an overlay on V2.</li>
@@ -3314,7 +3322,7 @@ if (LANG !== 'en') document.addEventListener('DOMContentLoaded', () => {
     .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder'] });
 });
 /* versão e novidades da tela inicial: atualize a cada entrega (só features novas; "Bugs fixed" fecha a lista) */
-const APP = { name: 'Animov Studio', version: '0.15.3', build: 32, date: '2026-11-21' };
+const APP = { name: 'Animov Studio', version: '0.16.0', build: 33, date: '2026-12-20' };
 console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 /* "What's new" da tela inicial: só o que é útil e atrativo para quem usa (do mais novo para o mais antigo), fechando com "Bugs fixed".
    O registro técnico completo fica no CHANGELOG. */
@@ -3377,6 +3385,7 @@ const actx = new (window.AudioContext || window.webkitAudioContext)();
 
 const activeV = sc => sc.versions.find(v => v.id === sc.active) || sc.versions[0];
 const total = () => S.scenes.reduce((a, s) => a + s.dur, 0);
+function tlEnd() { let e = total(); for (const tr of S.tracks) for (const c of tr.clips) e = Math.max(e, c.start + c.out - c.in); return e; } // fim do que existe na Timeline (cenas e áudios)
 function startOf(sc) { let t = 0; for (const s of S.scenes) { if (s === sc) return t; t += s.dur; } return t; }
 function sceneAt(t) {
   let acc = 0;
@@ -4057,7 +4066,7 @@ function renderBin() {
       : embeddable(m) ? `<small class="bmeta" title="Saved inside the project file">${binMeta(m)}</small>`
       : `<small class="bmeta">${binMeta(m)}</small><span class="bstat ln" title="${m.kind === 'video' ? 'Videos are not copied into the project' : 'Larger than 40 MB: not copied into the project'}. The file stays on your computer and the project only saves its name: do not move or rename it.">linked</span>`;
     const conf = pendingRm === m.id;
-    return `<div class="bi${used.has(m.id) ? ' isused' : ''}${isLost(m) ? ' offline' : ''}" data-mid="${m.id}" title="Drag to the storyboard, the timeline or a folder · double-click adds it to the end">
+    return `<div class="bi${used.has(m.id) ? ' isused' : ''}${isLost(m) ? ' offline' : ''}${BSEL.has(m.id) ? ' bsel' : ''}" data-mid="${m.id}" title="Drag to the storyboard, the timeline or a folder · double-click adds it to the end">
       <div class="bt" style="${th ? `background-image:url(${th})` : ''}">${m.kind === 'audio' ? `<canvas width="64" height="36" data-peaks="${m.id}"></canvas>` : ''}</div>
       <div class="bn">${renamingMedia === m.id ? `<input class="mren" data-mren="${m.id}" value="${esc(dispName(m))}" spellcheck="false">` : `<div title="${esc(m.name)}">${esc(dispName(m))}</div>`}${m.label ? `<small class="orig" title="File name">${esc(m.name)}</small>` : ''}${meta}</div>
       <button class="bx${conf ? ' confirm' : ''}" data-rm="${m.id}" title="Remove from project">${conf ? (used.has(m.id) ? 'remove (in use)?' : 'remove?') : '×'}</button></div>`;
@@ -4345,7 +4354,7 @@ function renderTimeline() {
   if (view !== 'timeline') return;
   const tot = total();
   const scW = $('#tlscroll').clientWidth;
-  const innerW = Math.max(scW, (tot + 8) * pps);
+  const innerW = Math.max(scW, (tlEnd() + 8) * pps, REC && REC.ext ? REC.ext * pps : 0);
   $('#tlin').style.width = innerW + 'px';
   // régua
   const steps = [0.5, 1, 2, 5, 10, 15, 30, 60]; let step = steps.find(s => s * pps >= 70) || 60;
@@ -4687,6 +4696,7 @@ document.addEventListener('pointerdown', e => { if (vm.sceneId && !e.target.clos
 /* ---------------- arrastar: infraestrutura ---------------- */
 let D = null;
 document.addEventListener('pointermove', e => { if (D) D.move(e); });
+document.addEventListener('selectstart', e => { if (D && !(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }); // v0.16.0: arrastar (agulha, clipes) não seleciona texto
 document.addEventListener('pointerup', e => { if (D) { const d = D; D = null; d.up(e); } });
 document.addEventListener('pointercancel', e => { if (D) { const d = D; D = null; d.up(e, true); } });
 function makeGhost(url, label, w, h) {
@@ -4842,7 +4852,7 @@ function onBlkDown(e, sid) {
           if (mb && mb.kind === 'video') d = Math.max(d, -oIn);
           A.dur = snapF(oA + d); B.dur = snapF(oB - d); if (mb && mb.kind === 'video') vb.in = snapF(oIn + d);
           tip(ev, `ROLL · ${sceneShort(S.scenes.indexOf(A))} ${fmtS(A.dur)} | ${sceneShort(S.scenes.indexOf(B))} ${fmtS(B.dur)}`);
-          renderTimeline(); seekQuiet(startOf(B));
+          renderTimeline(); drawPreview(); // v0.16.0: o trim não mexe a agulha
         },
         up() { tip(); $('#tl').classList.remove('noanim'); renderAll(); restartIfPlaying(); }
       };
@@ -4864,7 +4874,7 @@ function onBlkDown(e, sid) {
           if (m && m.kind === 'video') v.in = snapF(orig.in + d);
           sc.dur = snapF(orig.dur - d); syncApply(snap); tip(ev, `${fmtS(sc.dur)}${m && m.kind === 'video' ? ' · in ' + fmtS(v.in) : ''}${nSync ? ' · audio follows' : ''}`);
         }
-        renderTimeline(); seekQuiet(side === 'l' ? startOf(sc) : startOf(sc) + sc.dur - 1 / FPS);
+        renderTimeline(); drawPreview(); // v0.16.0: o trim não mexe a agulha
       },
       up() { tip(); $('#tl').classList.remove('noanim'); renderAll(); restartIfPlaying(); }
     };
@@ -4972,27 +4982,53 @@ function showDropTarget(t, slotDur) {
   const fchg = fh !== DS.folderHint; DS.folderHint = fh;
   if (JSON.stringify([DS.slot, DS.vtarget, DS.audioHint, DS.folderHint]) !== prev) { renderBoard(); renderTimeline(); if (fchg) renderBin(); }
 }
+/* v0.16.0 · seleção no painel de mídia (roadmap 21.4): clique seleciona; Ctrl/Cmd soma ou tira; Shift pega o intervalo.
+   Arrastar leva todos os selecionados (para a sequência, na ordem do painel, ou para uma pasta). Delete apaga do projeto. */
+const BSEL = new Set(); let bAnchor = null, binActive = false;
+const binOrder = () => [...$('#binlist').querySelectorAll('.bi')].map(x => x.dataset.mid);
+function binSelClick(e, mid) {
+  if (isMod(e)) { if (BSEL.has(mid)) BSEL.delete(mid); else BSEL.add(mid); bAnchor = mid; }
+  else if (e.shiftKey && bAnchor) { const o = binOrder(), a = o.indexOf(bAnchor), b = o.indexOf(mid); if (a < 0 || b < 0) { BSEL.clear(); BSEL.add(mid); } else { BSEL.clear(); for (let i = Math.min(a, b); i <= Math.max(a, b); i++) BSEL.add(o[i]); } }
+  else { BSEL.clear(); BSEL.add(mid); bAnchor = mid; }
+  $('#binlist').querySelectorAll('.bi').forEach(x => x.classList.toggle('bsel', BSEL.has(x.dataset.mid)));
+}
+async function removeBinSel() {
+  const ids = [...BSEL].filter(id => M.get(id)); if (!ids.length) return;
+  if (ids.length === 1) { BSEL.clear(); if (mediaUse(ids[0])) askRemoveMedia(ids[0]); else removeMedia(ids[0]); return; }
+  const used = ids.filter(id => mediaUse(id)).length;
+  if ((await askDlg({ title: `Remove ${ids.length} files?`, text: `${used ? `${used} of them ${used > 1 ? 'are' : 'is'} used in the sequence; those scenes and clips will be removed too. ` : ''}The files on your computer are not deleted.`, yes: 'Remove' })) !== 'yes') return;
+  pushUndo(); for (const id of ids) removeMediaQuiet(id); BSEL.clear();
+  toast(`${ids.length} files removed from the project. Ctrl+Z to undo.`); renderAll(); restartIfPlaying();
+}
+document.addEventListener('pointerdown', e => { binActive = !!e.target.closest('#bin'); }, true);
 function onBinDown(e, mid) {
   if (e.button !== 0) return;
   const m = M.get(mid); if (!m) return; const off = !!m.offline; // offline: dá para mover entre pastas, não para a sequência
+  if (isMod(e) || e.shiftKey) { binSelClick(e, mid); return; }
+  const wasIn = BSEL.has(mid) && BSEL.size > 1; if (!wasIn) binSelClick(e, mid);
+  const group = () => { const o = binOrder(), ids = BSEL.has(mid) ? o.filter(id => BSEL.has(id)) : [mid]; return ids.length ? ids : [mid]; };
+  const grpOff = () => group().some(id => { const x = M.get(id); return x && x.offline; });
   const x0 = e.clientX, y0 = e.clientY; let started = false, ghost = null, target = null;
   D = {
     move(ev) {
       if (!started) {
         if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; started = true;
-        const vert = m.h > m.w; ghost = makeGhost(m.kind === 'audio' ? '' : off ? (m.posters && m.posters[0]) || '' : thumbFor(mid, 0), dispName(m), vert ? 90 : 150, vert ? 160 : 84);
+        const vert = m.h > m.w, n = group().length; ghost = makeGhost(m.kind === 'audio' ? '' : off ? (m.posters && m.posters[0]) || '' : thumbFor(mid, 0), n > 1 ? `${n} files` : dispName(m), vert ? 90 : 150, vert ? 160 : 84);
         if (m.kind === 'audio') { ghost.style.height = '30px'; ghost.style.background = '#16241c'; }
       }
       moveGhost(ghost, ev);
-      target = dropTargetAt(ev.clientX, ev.clientY, m.kind); if (off && target && target.type !== 'folder') target = null;
+      target = dropTargetAt(ev.clientX, ev.clientY, m.kind); if ((off || grpOff()) && target && target.type !== 'folder') target = null;
       showDropTarget(target, m.kind === 'image' ? imgDur(m) : floorF(m.duration));
       if (view === 'board') autoScroll($('#board'), ev); else autoScroll($('#tlscroll'), ev);
     },
     up(ev, cancel) {
-      if (!started) return;
-      ghost.remove(); clearDS();
-      if (!cancel && target && target.type === 'folder') { const cur = folderOfMedia(mid) || null; if (cur !== target.id) { pushUndo(); if (target.id) S.mfolder[mid] = target.id; else delete S.mfolder[mid]; const f = S.folders.find(x => x.id === target.id); if (f) f.open = true; } renderBin(); }
-      else if (!cancel && target) applyDrop(target, [{ id: mid }]); else { renderBoard(); renderTimeline(); if (!cancel && off && !$('#bin').contains(document.elementFromPoint(ev.clientX, ev.clientY))) toast('This file is offline. Relink it before using it in the sequence.', 3500); else if (!cancel && m.kind === 'audio') toast('Audio goes on the audio tracks. Open the Timeline.'); }
+      if (!started) { if (wasIn && !cancel) binSelClick(ev, mid); return; } // clique sem arrastar num item do grupo: fica só ele
+      ghost.remove(); clearDS(); const ids = group();
+      if (!cancel && target && target.type === 'folder') { // v0.16.0: soltar numa pasta não abre a pasta
+        const mv = ids.filter(id => (folderOfMedia(id) || null) !== target.id);
+        if (mv.length) { pushUndo(); for (const id of mv) { if (target.id) S.mfolder[id] = target.id; else delete S.mfolder[id]; } const f = S.folders.find(x => x.id === target.id); if (f && !f.open) toast(`${mv.length > 1 ? mv.length + ' files' : `“${dispName(M.get(mv[0]))}”`} moved to ${f.name}.`, 1800); }
+        renderBin(); }
+      else if (!cancel && target) applyDrop(target, ids.map(id => ({ id }))); else { renderBoard(); renderTimeline(); if (!cancel && off && !$('#bin').contains(document.elementFromPoint(ev.clientX, ev.clientY))) toast('This file is offline. Relink it before using it in the sequence.', 3500); else if (!cancel && m.kind === 'audio') toast('Audio goes on the audio tracks. Open the Timeline.'); }
     }
   };
 }
@@ -5248,7 +5284,7 @@ function drawSceneAt(c, W, H, sc, start, t, live, aux) {
 }
 function renderFrame(t, live) {
   const W = pv.width, H = pv.height;
-  $('#pvempty').style.display = S.scenes.length ? 'none' : 'flex';
+  $('#pvempty').style.display = S.scenes.length || REC ? 'none' : 'flex';
   $('#pvhint').classList.toggle('on', !!S.scenes.length && !playing);
   pv.classList.toggle('pan', !!S.scenes.length && !playing);
   const st = transAt(t);
@@ -5270,7 +5306,7 @@ function renderFrame(t, live) {
 }
 let previewRaf = 0;
 function drawPreview() { if (playing) return; if (!previewRaf) previewRaf = requestAnimationFrame(() => { previewRaf = 0; renderFrame(playhead, false); }); }
-function seekQuiet(t) { playhead = clamp(t, 0, total()); updatePlayheadUI(); drawPreview(); }
+function seekQuiet(t) { playhead = clamp(t, 0, Math.max(total(), tlEnd(), REC ? t : 0)); updatePlayheadUI(); drawPreview(); }
 function seek(t) { const was = playing; if (was) pause(); seekQuiet(t); if (was) play(); }
 
 let playing = false, t0 = 0, c0 = 0, live = [];
@@ -5303,14 +5339,14 @@ function scheduleAudio(ac, dest, from, when, limit) {
 function setLiveGain(key, vol) { for (const l of live) if (l.key === key) l.g.gain.setTargetAtTime(vol, actx.currentTime, 0.01); }
 let playLoading = false;
 async function play() {
-  if (playing || playLoading || !S.scenes.length && !S.tracks.some(t => t.clips.length)) return;
+  if (playing || playLoading || !REC && !S.scenes.length && !S.tracks.some(t => t.clips.length)) return;
   try { await actx.resume(); } catch (e) { }
   playLoading = true; try { await audioReady(); } finally { playLoading = false; }
   if (playing) return;
   const end = Math.max(total(), 0);
-  if (playhead >= end - 1 / FPS) playhead = 0;
+  if (!REC && playhead >= end - 1 / FPS) playhead = 0;
   playing = true; t0 = playhead; c0 = actx.currentTime + 0.08;
-  live = scheduleAudio(actx, actx.destination, t0, c0, end);
+  live = scheduleAudio(actx, actx.destination, t0, c0, REC ? null : end); // gravando (v0.16.0): sem fim, continua depois da última cena
   $('#icPlay').style.display = 'none'; $('#icPause').style.display = 'block';
   requestAnimationFrame(loop);
 }
@@ -5326,7 +5362,7 @@ function restartIfPlaying() { if (playing) { pause(); play(); } else drawPreview
 function loop() {
   if (!playing) return;
   const t = t0 + Math.max(0, actx.currentTime - c0);
-  if (t >= total()) { playhead = total(); pause(); updatePlayheadUI(); return; }
+  if (t >= total() && !REC) { playhead = total(); pause(); updatePlayheadUI(); return; }
   playhead = t; renderFrame(t, true); updatePlayheadUI();
   requestAnimationFrame(loop);
 }
@@ -5875,9 +5911,70 @@ function pasteMsg(r, kind) { // kind: texto do que foi colado
   const nm = sceneName(S.scenes.indexOf(r.into));
   return r.wasBlank && r.into.versions.length <= r.recs.length ? `${nm}: ${kind} added.` : `${nm}: ${kind} added as version V${r.into.versions.length}.`;
 }
+/* v0.16.0 · copiar e colar cenas e áudios dentro do app (roadmap 21.1).
+   Ctrl+C guarda uma cópia dos itens selecionados e escreve uma senha (token) na área de transferência do sistema.
+   No Ctrl+V, se a área de transferência ainda tem a senha, cola os itens do app; se a pessoa copiou outra coisa
+   depois (fora do app), vale o que foi copiado por último.
+   Cena: entra no corte mais perto da agulha (no Storyboard, depois do card selecionado) e empurra as seguintes;
+   leva só a imagem (versões, notas, duração, transição), sem os áudios presos a ela.
+   Áudio: entra na agulha, na mesma trilha de onde veio, por cima do que estiver lá (como o paste do Premiere). */
+let TLC = null; // { token, scenes: [json], clips: [{ trackId, kind, off, data }] }
+function cloneScene(src) {
+  const c = JSON.parse(JSON.stringify(src)); c.id = uid(); const map = {};
+  for (const v of c.versions) { const n = uid(); map[v.id] = n; v.id = n; }
+  c.active = map[c.active] || c.versions[0].id; return c;
+}
+function copySel() {
+  const scs = selScenes(), cls = scs.length ? [] : selClips();
+  if (!scs.length && !cls.length) return null;
+  const key = uid();
+  if (scs.length) TLC = { scenes: scs.map(sc => JSON.parse(JSON.stringify(sc))), clips: [] };
+  else {
+    const t0 = Math.min(...cls.map(c => c.start));
+    TLC = { scenes: [], clips: cls.map(c => { const f = findClip(c.id); return { trackId: f.track.id, kind: trKind(f.track), off: c.start - t0, data: JSON.parse(JSON.stringify(c)) }; }) };
+  }
+  const n = TLC.scenes.length || TLC.clips.length, what = TLC.scenes.length ? `scene${n > 1 ? 's' : ''}` : `audio clip${n > 1 ? 's' : ''}`;
+  TLC.token = `Animov Studio · ${n} ${what} copied · ${key}`; TLC.label = `${n > 1 ? n + ' ' : ''}${what}`.replace(/^scene$/, 'Scene').replace(/^audio clip$/, 'Audio clip');
+  return TLC;
+}
+function pasteTLC() {
+  if (!TLC) return;
+  pushUndo(); const ids = [];
+  if (TLC.scenes.length) {
+    let idx;
+    if (view === 'timeline' || !sel) {
+      const sp = sceneSpans(); idx = sp.length;
+      for (let i = 0; i < sp.length; i++) { const p = sp[i]; if (playhead < p.e - 1e-6) { idx = playhead - p.s <= p.e - playhead ? i : i + 1; break; } }
+      if (view !== 'timeline' && !sel) idx = S.scenes.length;
+    } else { const a = sel.type === 'scene' ? S.scenes.findIndex(x => x.id === sel.id) : -1; idx = a < 0 ? S.scenes.length : a + 1; }
+    const news = TLC.scenes.map(cloneScene);
+    withSync(() => S.scenes.splice(idx, 0, ...news));
+    news.forEach(x => ids.push(x.id));
+    if (view === 'timeline') playhead = startOf(news[news.length - 1]) + news[news.length - 1].dur;
+  } else {
+    const at = playhead; let end = at;
+    for (const it of TLC.clips) {
+      let tr = S.tracks.find(t => t.id === it.trackId) || S.tracks.find(t => trKind(t) === it.kind);
+      if (!tr) { tr = newTrack(it.kind); S.tracks.push(tr); }
+      const c = { ...JSON.parse(JSON.stringify(it.data)), id: uid(), start: snapF(at + it.off) }; delete c.takes;
+      const len = c.out - c.in; overwriteRange(tr, c.start, c.start + len); tr.clips.push(c); ids.push(c.id); end = Math.max(end, c.start + len);
+    }
+    if (view === 'timeline') playhead = Math.min(end, Math.max(total(), playhead));
+  }
+  msel.clear(); ids.forEach(id => msel.add(id)); sel = { type: TLC.scenes.length ? 'scene' : 'clip', id: ids[ids.length - 1] }; if (msel.size <= 1) msel.clear();
+  renderAll(); restartIfPlaying();
+  toast(`${TLC.label} pasted.`, 1600);
+}
+async function menuCopy() { if (!copySel()) return; try { await navigator.clipboard.writeText(TLC.token); } catch (e) { } toast(`${TLC.label} copied.`, 1400); }
+document.addEventListener('copy', e => {
+  if (SB || (e.target.matches && e.target.matches('input,textarea')) || document.querySelector('.ovl.show') || $('#home').classList.contains('show')) return;
+  if (!copySel()) return;
+  e.preventDefault(); e.clipboardData.setData('text/plain', TLC.token); toast(`${TLC.label} copied.`, 1400);
+});
 document.addEventListener('paste', async e => {
   if (e.target.matches && e.target.matches('input,textarea')) return;
   const cd = e.clipboardData; if (!cd) return;
+  if (TLC && !SB && (cd.getData('text/plain') || '') === TLC.token) { e.preventDefault(); pasteAsVer = 0; pasteTLC(); return; }
   const asVer = Date.now() - pasteAsVer < 1500; pasteAsVer = 0;
   let files = [...cd.items].filter(i => i.kind === 'file' && /^(image|video)\//.test(i.type)).map(i => i.getAsFile()), html = cd.getData('text/html'), txt = (cd.getData('text/plain') || '').trim();
   if (SB) { if (files.length) { e.preventDefault(); sbPasteFiles(files); } return; }
@@ -6359,7 +6456,7 @@ function menuItems(name) {
     it('New project', 'plus', () => confirmLeave(() => { resetProject(); hideHome(); })),
     it('Open project…', 'open', () => openProject(), { kbd: 'Ctrl O' }),
     it('Save', 'save', () => saveProject(), { kbd: 'Ctrl S' }),
-    ...(fileOK ? [it('Save as…', 'save', () => saveProject({ saveAs: true }))] : []),
+    ...(fileOK ? [it('Save as…', 'save', () => saveProject({ saveAs: true }), { kbd: 'Ctrl Shift S' })] : []),
     ...(folderOK ? [it('Open old project (folder)…', 'folder', openLegacyFolder)] : []),
     { head: 'Import' }, ...importItems(),
     { head: 'Export' },
@@ -6368,6 +6465,7 @@ function menuItems(name) {
   if (name === 'edit') return [
     it('Undo', 'reset', undo, { kbd: 'Ctrl Z', disabled: !undoS.length }), it('Redo', 'reset', redo, { kbd: 'Ctrl Shift Z', disabled: !redoS.length }),
     '-',
+    it('Copy', 'plus', () => menuCopy(), { kbd: 'Ctrl C', disabled: !selScenes().length && !selClips().length }),
     it('Paste', 'plus', () => menuPaste(false), { kbd: 'Ctrl V' }),
     it('Paste as new version', 'plus', () => menuPaste(true), { kbd: 'Ctrl Shift V', disabled: !selSc || isBlank(activeV(selSc)) }),
     '-',
@@ -7817,8 +7915,9 @@ function recLiveDraw() {
   if (!te) { if (view === 'timeline') renderTimeline(); return; }
   if (R.liveEl.parentNode !== te) te.appendChild(R.liveEl);
   const now = Math.max(R.at, playhead), w = Math.max(2, (now - R.at) * pps);
+  if (!R.ext || now + 5 > R.ext) { R.ext = now + 60; if (R.ext * pps > $('#tlin').offsetWidth) renderTimeline(); } // a Timeline cresce junto com a gravação (de 60 em 60 s)
   R.liveEl.style.left = R.at * pps + 'px'; R.liveEl.style.width = w + 'px';
-  const cv = R.liveCv, H = 44, maxW = Math.min(8000, Math.ceil((total() - R.at) * pps) + 4);
+  const cv = R.liveCv, H = 44, maxW = Math.min(16000, Math.ceil((Math.max(total(), R.ext) - R.at) * pps) + 4);
   if (cv.width !== maxW || R.pps !== pps) { cv.width = maxW; cv.height = H; cv.style.width = maxW + 'px'; R.pps = pps; R.drawn = 0; }
   const c = cv.getContext('2d'), lat = R.io.inLat + (actx.outputLatency || actx.baseLatency || 0), sr = actx.sampleRate;
   c.fillStyle = 'rgba(255,140,140,.9)';
@@ -7841,9 +7940,8 @@ function recLiveEnd(R) {
 }
 async function toggleRec() { if (REC) { stopRec(REC.state !== 'rec'); return; } startRec(); }
 async function startRec() {
-  if (!S.scenes.length) { toast('Create your scenes before recording a voice-over.'); return; }
-  pause();
-  if (playhead >= total() - 0.2) playhead = 0;
+  pause(); // v0.16.0: grava também sem cenas e depois da última cena (a agulha segue até a pessoa parar)
+  if (S.scenes.length && playhead >= total() - 0.2 && playhead < total() + 0.05) playhead = 0;
   let io;
   try { io = await recSetup(); }
   catch (e) {
@@ -8265,7 +8363,7 @@ exm.innerHTML = [['mp4', 'film', 'Video', 'MP4'], ['pdf', 'pdf', 'Storyboard', '
 $('#bExport').onclick = e => { e.stopPropagation(); exm.classList.toggle('show'); };
 exm.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; exm.classList.remove('show'); ({ mp4: openMP4Dialog, pdf: openPDFExportDialog, script: () => exportScriptPDF(), xml: openXMLDialog, proj: exportProjectFull })[b.dataset.x](); };
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#exwrap')) exm.classList.remove('show'); });
-$('#binlist').addEventListener('pointerdown', e => { if (e.target.closest('button,input')) return; const it = e.target.closest('.bi'); if (it) onBinDown(e, it.dataset.mid); });
+$('#binlist').addEventListener('pointerdown', e => { if (e.target.closest('button,input')) return; const it = e.target.closest('.bi'); if (it) onBinDown(e, it.dataset.mid); else if (!e.target.closest('.bfold') && BSEL.size) { BSEL.clear(); renderBin(); } });
 $('#binlist').addEventListener('click', e => {
   const rm = e.target.closest('[data-rm]');
   if (rm) { const id = rm.dataset.rm; if (pendingRm === id) { pendingRm = null; if (mediaUse(id)) askRemoveMedia(id); else removeMedia(id); } else { pendingRm = id; clearTimeout(pendingRmT); pendingRmT = setTimeout(() => { pendingRm = null; renderBin(); }, 3000); renderBin(); } return; }
@@ -8314,8 +8412,9 @@ document.addEventListener('keydown', e => {
   else if (e.shiftKey && !e.ctrlKey && !e.metaKey && k.toLowerCase() === 'z') { e.preventDefault(); zoomToFit(); }
   else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'y') { e.preventDefault(); redo(); }
-  else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 's') { e.preventDefault(); saveProject(); }
+  else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 's') { e.preventDefault(); saveProject(e.shiftKey && fileOK ? { saveAs: true } : undefined); } // v0.16.0: Ctrl+Shift+S = Save as
   else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'o') { e.preventDefault(); openProject(); }
+  else if ((k === 'Delete' || k === 'Backspace') && binActive && BSEL.size) { e.preventDefault(); removeBinSel(); }
   else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (e.shiftKey) removeImageSel(); else deleteSel(); }
   else if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); const d = (e.shiftKey ? 1 : 1 / FPS) * (k === 'ArrowRight' ? 1 : -1); seek(snapF(playhead + d)); }
   else if (k === 'ArrowUp' || k === 'ArrowDown') {
@@ -8333,7 +8432,7 @@ document.addEventListener('keydown', e => {
   else if (k.toLowerCase() === 's' && view === 'timeline') setSlip(!slipMode);
   else if (k.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey) splitAt(playhead, sel && sel.type === 'clip' ? sel.id : null);
   else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'a') { e.preventDefault(); msel.clear(); S.scenes.forEach(x => msel.add(x.id)); if (view === 'timeline') S.tracks.forEach(t => t.clips.forEach(c => msel.add(c.id))); const f = [...msel][0]; sel = f ? { type: findScene(f) ? 'scene' : 'clip', id: f } : null; if (msel.size <= 1) msel.clear(); renderAll(); }
-  else if (k === 'Escape') { if (multiSel() || sel) { clearSel(); renderAll(); } closeCtx(); closeMenus(); $('#impmenu').classList.remove('show'); $('#helpdlg').classList.remove('show'); if (REC) stopRec(true); closeVMenu(); if (slipMode) setSlip(false); $('#pdfxmodal').classList.remove('show'); if (PJ) $('#pjCancel').click(); if (SEQ) $('#seqCancel').click(); exm.classList.remove('show'); if (PI) closePDFReview(); if (PX) closePPTXReview(); }
+  else if (k === 'Escape') { if (BSEL.size) { BSEL.clear(); renderBin(); } if (multiSel() || sel) { clearSel(); renderAll(); } closeCtx(); closeMenus(); $('#impmenu').classList.remove('show'); $('#helpdlg').classList.remove('show'); if (REC) stopRec(true); closeVMenu(); if (slipMode) setSlip(false); $('#pdfxmodal').classList.remove('show'); if (PJ) $('#pjCancel').click(); if (SEQ) $('#seqCancel').click(); exm.classList.remove('show'); if (PI) closePDFReview(); if (PX) closePPTXReview(); }
 });
 window.addEventListener('resize', () => { fitPreview(); renderBoard(); renderTimeline(); drawPreview(); });
 window.addEventListener('beforeunload', e => { if (dirty && S.scenes.length) { e.preventDefault(); e.returnValue = ''; } });
@@ -8341,6 +8440,7 @@ new ResizeObserver(() => { fitPreview(); drawPreview(); }).observe($('#pvstage')
 new ResizeObserver(() => renderBoard()).observe($('#board'));
 
 $('#hImport').onclick = () => { hideHome(); pickBoard(); };
+$('#logoHome').onclick = () => { if (!REC) showHome(); }; // v0.16.0: clicar no logo abre a tela inicial, por cima do app
 $('#hExample').onclick = () => confirmLeave(() => openExample());
 /* ---------------- projeto de exemplo ----------------
    Tudo gerado aqui mesmo (desenhos em canvas e uma trilha sintetizada), para não depender de arquivos:
