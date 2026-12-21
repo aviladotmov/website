@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.6.1 · build 011 · 2026-12-21
+  v0.6.2 · build 012 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.6.1', build: 11, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.6.2', build: 12, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -46,13 +46,17 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #wlight{position:absolute;left:0;top:0;pointer-events:none}
 #wlight .bd{position:absolute;transition:left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease)}
 #wlight.now .bd{transition:none}
-#wlight .dark{background:radial-gradient(ellipse 72% 95% at 50% 4%,rgba(0,0,0,0) 0,rgba(0,0,0,.05) 40%,rgba(0,0,0,.24) 80%,rgba(0,0,0,.36) 100%)}
-#wlight .glow{mix-blend-mode:soft-light;background:radial-gradient(ellipse 48% 62% at 50% 0,rgba(255,236,200,.75),rgba(255,226,180,.25) 45%,rgba(255,220,170,0) 75%)}
+#wlight .dark{background:radial-gradient(ellipse 44% 88% at 50% -4%,rgba(0,0,0,0) 0,rgba(0,0,0,.06) 30%,rgba(0,0,0,.34) 58%,rgba(0,0,0,.6) 80%,rgba(0,0,0,.7) 100%)}
+#wlight .glow{mix-blend-mode:soft-light;background:radial-gradient(ellipse 36% 60% at 50% 0,rgba(255,232,190,1),rgba(255,220,170,.45) 40%,rgba(255,214,160,0) 75%)}
+#wlight .hot{mix-blend-mode:screen;background:radial-gradient(ellipse 26% 20% at 50% 0,rgba(255,214,150,.42),rgba(255,200,130,.14) 45%,rgba(255,200,130,0) 100%)}
+#wlight[data-l=corner] .hot{background:radial-gradient(ellipse 34% 30% at 100% 0,rgba(255,206,140,.4),rgba(255,190,120,.12) 50%,rgba(255,190,120,0) 100%)}
+#wlight[data-l=desk] .hot{background:radial-gradient(ellipse 16% 18% at 4% 8%,rgba(255,214,150,.45),rgba(255,214,150,0) 100%),radial-gradient(ellipse 16% 18% at 96% 50%,rgba(255,214,150,.45),rgba(255,214,150,0) 100%)}
+#wlight[data-l=flat] .hot{opacity:0}
 /* modos de luz: top (luminária de teto), corner (luz de canto, corte marcado), desk (duas luminárias articuladas), flat (neutra) */
 #wlight .dark,#wlight .glow,#wboard .lamp{transition:opacity .4s var(--ease)}
-#wlight[data-l=corner] .dark{background:linear-gradient(232deg,rgba(0,0,0,0) 0,rgba(0,0,0,.03) 31%,rgba(0,0,0,.46) 35.5%,rgba(0,0,0,.6) 100%)}
+#wlight[data-l=corner] .dark{background:linear-gradient(232deg,rgba(0,0,0,0) 0,rgba(0,0,0,.04) 30%,rgba(0,0,0,.56) 34%,rgba(0,0,0,.7) 100%)}
 #wlight[data-l=corner] .glow{background:radial-gradient(ellipse 75% 85% at 96% 0,rgba(255,206,140,.95),rgba(255,190,120,.35) 45%,rgba(255,190,120,0) 72%)}
-#wlight[data-l=desk] .dark{background:rgba(0,0,0,.6);-webkit-mask-image:radial-gradient(ellipse 34% 46% at 9% 14%,transparent 0,rgba(0,0,0,.35) 45%,#000 100%),radial-gradient(ellipse 34% 46% at 91% 50%,transparent 0,rgba(0,0,0,.35) 45%,#000 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
+#wlight[data-l=desk] .dark{background:rgba(0,0,0,.7);-webkit-mask-image:radial-gradient(ellipse 34% 46% at 9% 14%,transparent 0,rgba(0,0,0,.35) 45%,#000 100%),radial-gradient(ellipse 34% 46% at 91% 50%,transparent 0,rgba(0,0,0,.35) 45%,#000 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
 #wlight[data-l=desk] .glow{background:radial-gradient(ellipse 36% 48% at 8% 12%,rgba(255,214,150,.95),rgba(255,200,130,.3) 50%,rgba(255,200,130,0) 80%),radial-gradient(ellipse 36% 48% at 92% 50%,rgba(255,214,150,.95),rgba(255,200,130,.3) 50%,rgba(255,200,130,0) 80%)}
 #wlight[data-l=flat] .dark,#wlight[data-l=flat] .glow,#wboard[data-l=flat] .lamp{opacity:0}
 #wboard[data-l=corner] .lamp{background:radial-gradient(ellipse 34% 30% at 76% 24%,rgba(255,206,150,.2),rgba(255,200,140,.06) 45%,rgba(0,0,0,0) 72%)}
@@ -64,7 +68,8 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #wfix .tube::after{content:'';position:absolute;left:3%;right:3%;bottom:-2px;height:32%;border-radius:0 0 3px 3px;background:linear-gradient(180deg,#fffdf4,#ffeecb);box-shadow:0 0 18px 4px rgba(255,236,196,.75),0 18px 60px 18px rgba(255,226,170,.28)}
 #wfix .tube i{position:absolute;top:-34px;width:6px;height:36px;background:linear-gradient(90deg,#141312,#3a3936,#141312)}
 #wboard .shadow{box-shadow:0 40px 90px rgba(0,0,0,.65),0 10px 24px rgba(0,0,0,.5);border-radius:3px}
-#wboard .cork{filter:saturate(.72) brightness(.8) contrast(1.05);background-color:#9a6c40;background-size:620px 620px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 10px 22px rgba(0,0,0,.5),inset 0 -4px 12px rgba(0,0,0,.25)}
+#wboard .cork::before{content:'';position:absolute;inset:0;background:var(--cork) 311px 187px/1490px 1490px;opacity:.45}
+#wboard .cork{filter:saturate(.72) brightness(.8) contrast(1.05);background-color:#9a6c40;background-size:860px 860px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 10px 22px rgba(0,0,0,.5),inset 0 -4px 12px rgba(0,0,0,.25)}
 #wboard .cork::after{display:none;content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 42%,rgba(0,0,0,0) 40%,rgba(0,0,0,.34) 100%),linear-gradient(180deg,rgba(255,236,200,.06),rgba(0,0,0,.08))}
 #wboard .fr{background-color:#2e1c12}
 #wboard .fr::after{content:'';position:absolute;inset:0}
@@ -188,9 +193,10 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 /* estado vazio */
 #empty{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5}
 #empty .in{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
-#empty h1{font:600 15px/1.3 var(--sans);color:rgba(25,18,10,.62)}
-#empty .ways{display:grid;grid-template-columns:auto auto;gap:8px 14px;align-items:center;text-align:left;color:rgba(25,18,10,.55);font-size:12px;font-weight:500}
-#empty kbd{color:rgba(25,18,10,.6);border-color:rgba(25,18,10,.3)}
+#empty{text-shadow:0 1px 3px rgba(0,0,0,.75)}
+#empty h1{font:600 16px/1.3 var(--sans);color:rgba(246,236,218,.92)}
+#empty .ways{display:grid;grid-template-columns:auto auto;gap:8px 14px;align-items:center;text-align:left;color:rgba(240,228,208,.8);font-size:12.5px;font-weight:500}
+#empty kbd{color:rgba(246,236,218,.85);border-color:rgba(246,236,218,.35);background:rgba(0,0,0,.25);text-shadow:none}
 #empty .ways kbd{justify-self:end}
 #empty.hide{display:none}
 
@@ -251,7 +257,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
     <svg id="wstr"></svg>
     <svg width="0" height="0" style="position:absolute"><defs><pattern id="ptex" patternUnits="userSpaceOnUse" width="90" height="90"><image id="ptexi" width="90" height="90" preserveAspectRatio="none"/></pattern><radialGradient id="phl" cx=".36" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".18" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient><linearGradient id="pndl" x1="0" x2="1"><stop offset="0" stop-color="#6d7075"/><stop offset=".45" stop-color="#e8eaee"/><stop offset="1" stop-color="#55585d"/></linearGradient><filter id="nblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="nband" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset=".14" stop-color="#000" stop-opacity=".035"/><stop offset=".17" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".04"/></linearGradient><linearGradient id="pg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient></defs></svg>
     <div id="wpin"></div>
-    <div id="wlight"><div class="bd dark"></div><div class="bd glow"></div></div>
+    <div id="wlight"><div class="bd dark"></div><div class="bd glow"></div><div class="bd hot"></div></div>
     <div id="wfix"></div>
     <div id="wui"><div id="selbox"><i class="hd" data-h="nw"></i><i class="hd" data-h="ne"></i><i class="hd" data-h="sw"></i><i class="hd" data-h="se"></i><span class="dim"></span></div></div>
   </div>
@@ -477,7 +483,7 @@ function woodTexture(vertical) {
 (function initBoardLook() {
   // fotos CC0 (TEX); os desenhos procedurais (corkTexture/woodTexture) ficam como reserva se a imagem falhar
   const cork = $('#wboard .cork'), H = document.querySelectorAll('#wboard .fr.t,#wboard .fr.b'), V = document.querySelectorAll('#wboard .fr.l,#wboard .fr.r');
-  cork.style.backgroundImage = `url(${TEX.cork})`;
+  cork.style.backgroundImage = `url(${TEX.cork})`; cork.style.setProperty('--cork', `url(${TEX.cork})`);
   H.forEach(e => e.style.backgroundImage = `url(${TEX.wood})`);
   const im = new Image();
   im.onload = () => { // madeira das laterais: a mesma foto girada 90°, veio no comprimento
@@ -532,7 +538,7 @@ function renderBoard() {
   set('.shadow', ox, oy, W, H); set('.cork', B.x, B.y, B.w, B.h);
   set('.lamp', ox - W * .6, oy - H * .6, W * 2.2, H * 2.2);
   const L = (q, l, t, w, h) => { const e = document.querySelector('#wlight ' + q); Object.assign(e.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' }); };
-  L('.dark', ox, oy, W, H); L('.glow', ox, oy, W, H);
+  L('.dark', ox, oy, W, H); L('.glow', ox, oy, W, H); L('.hot', ox, oy, W, H);
   set('.fr.t', ox, oy, W, F, `polygon(0 0,100% 0,calc(100% - ${F}px) 100%,${F}px 100%)`);
   set('.fr.b', ox, B.y + B.h, W, F, `polygon(${F}px 0,calc(100% - ${F}px) 0,100% 100%,0 100%)`);
   set('.fr.l', ox, oy, F, H, `polygon(0 0,100% ${F}px,100% calc(100% - ${F}px),0 100%)`);
