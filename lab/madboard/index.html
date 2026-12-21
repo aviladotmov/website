@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.11.0 · build 019 · 2026-12-21
+  v0.11.1 · build 020 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.11.0', build: 19, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.11.1', build: 20, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -384,7 +384,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
       <button class="hbtn primary" id="hCont"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l7 5-7 5z"/></svg><span><b>Continue</b><small></small></span></button>
       <button class="hbtn" id="hNew"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg><span><b>New board</b><small>An empty cork board</small></span></button>
       <button class="hbtn" id="hOpen"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 12.8V3.6a.8.8 0 0 1 .8-.8h3.6l1.4 1.8h5.4a.8.8 0 0 1 .8.8V6.5"/><path d="M1.8 12.8l2-5.4a.8.8 0 0 1 .7-.5h9.2a.6.6 0 0 1 .6.8l-1.8 5.1H1.8z"/></svg><span><b>Open board…</b><small>.madb or .board</small></span></button>
-      <button class="hbtn" id="hExample"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="2.6"/><path d="M8 8.6V14"/></svg><span><b>Open the example</b><small>A board about MadBoard, made in it</small></span></button>
+      <button class="hbtn" id="hExample"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="2.6"/><path d="M8 8.6V14"/></svg><span><b>Open the example</b><small>A case, one thread from solved</small></span></button>
       <button class="hhelp" id="hHelp">How it works →</button>
     </div>
     <div class="hnews"><span class="lbl">What's new</span><ul id="hNews"></ul>
@@ -2141,92 +2141,175 @@ async function addRecent(handle) {
   } catch (e) { }
 }
 
-/* ---------------- board de exemplo: o MadBoard explicado com os próprios recursos ----------------
-   Tudo é feito aqui (imagens desenhadas em canvas, sem fotos de terceiros). Abre como board novo, sem arquivo;
-   se houver mudanças não salvas no board atual, pergunta antes (confirmDiscard). */
+/* ---------------- board de exemplo: "The origin" ----------------
+   Um quadro de investigação de filme, sem crime nem vítima: alguém tenta descobrir de onde veio uma ideia e está a um fio de resolver.
+   Os recursos do app aparecem como pistas; os atalhos ficam em poucos bilhetes pequenos.
+   Tudo é desenhado aqui em canvas (preto e branco, papel envelhecido, vermelho como única cor forte), sem fotos de terceiros.
+   Abre como board novo, sem arquivo; se houver mudanças não salvas no board atual, pergunta antes (confirmDiscard). */
 function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function grain(g, w, h, amt, seed) { const r = rng(seed), d = g.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) { const n = (r() - .5) * amt; p[i] += n; p[i + 1] += n; p[i + 2] += n; } g.putImageData(d, 0, 0); }
-function vignette(g, w, h, a) { const v = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.hypot(w, h) * .6); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${a})`); g.fillStyle = v; g.fillRect(0, 0, w, h); }
+function grain(g, w, h, amt, seed) { const r = rng(seed), d = g.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const n = (r() - .5) * amt; p[i] += n; p[i + 1] += n; p[i + 2] += n; } g.putImageData(d, 0, 0); }
+function vignette(g, w, h, a) { const v = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.hypot(w, h) * .6); v.addColorStop(0, 'rgba(60,40,20,0)'); v.addColorStop(1, `rgba(60,40,20,${a})`); g.fillStyle = v; g.fillRect(0, 0, w, h); }
+function agedPaper(g, w, h, seed, base = '#e6dcc6') { // papel amarelado com manchas e um anel de café
+  const r = rng(seed); g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 7; i++) { const x = r() * w, y = r() * h, rad = 30 + r() * w * .25, s = g.createRadialGradient(x, y, 0, x, y, rad); s.addColorStop(0, `rgba(120,85,40,${.05 + r() * .07})`); s.addColorStop(1, 'rgba(120,85,40,0)'); g.fillStyle = s; g.fillRect(0, 0, w, h); }
+  if (r() < .7) { const x = w * (.2 + r() * .6), y = h * (.2 + r() * .6), rad = 40 + r() * 40; g.strokeStyle = 'rgba(110,70,30,.18)'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, rad, r() * 2, r() * 2 + 5.2); g.stroke(); }
+}
+const TYPE = '"Courier New", Courier, monospace', SERIF = 'Georgia, "Times New Roman", serif', HANDF = 'Caveat, "Segoe Print", cursive';
 async function exampleImages() {
-  const make = async (w, h, draw, name) => {
+  const make = async (w, h, draw, name, png) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
-    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)), file = new File([blob], name, { type: 'image/jpeg' });
-    return { id: uid(), name, type: 'image/jpeg', size: file.size, kind: 'img', file, url: URL.createObjectURL(file), w, h, anim: false };
+    const type = png ? 'image/png' : 'image/jpeg', blob = await new Promise(r => c.toBlob(r, type, .82)), file = new File([blob], name, { type });
+    return { id: uid(), name, type, size: file.size, kind: 'img', file, url: URL.createObjectURL(file), w, h, anim: false };
   };
-  // cartaz: o logo (cena do homem diante do board) impresso em papel
-  const poster = await make(1120, 790, (g, w, h) => {
-    g.fillStyle = '#e8e1d1'; g.fillRect(0, 0, w, h);
-    const [vx, vy, vw, vh] = LOGO_VB.split(' ').map(Number), k = Math.min((w - 120) / vw, (h - 150) / vh);
-    g.save(); g.translate((w - vw * k) / 2 - vx * k, 50 - vy * k); g.scale(k, k); g.fillStyle = '#1c1916'; g.fill(new Path2D(LOGO_D), 'evenodd'); g.restore();
-    g.fillStyle = '#1c1916'; g.font = '600 34px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('M A D B O A R D', w / 2, h - 40);
-    grain(g, w, h, 26, 7); vignette(g, w, h, .22);
-  }, 'poster.jpg');
-  // foto noturna: prédio com janelas acesas, uma delas marcada
-  const night = await make(660, 840, (g, w, h) => {
-    g.fillStyle = '#f1ece2'; g.fillRect(0, 0, w, h);
-    const p = 26, iw = w - p * 2, ih = h - p * 2 - 70, r = rng(11);
-    const sky = g.createLinearGradient(0, p, 0, p + ih); sky.addColorStop(0, '#2b2e33'); sky.addColorStop(1, '#0d0e10'); g.fillStyle = sky; g.fillRect(p, p, iw, ih);
-    g.save(); g.beginPath(); g.rect(p, p, iw, ih); g.clip();
-    const blds = [[p - 10, 260, 210], [p + 180, 140, 260], [p + 420, 320, 200]];
-    for (const [bx, by, bw] of blds) {
-      g.fillStyle = '#16171a'; g.fillRect(bx, p + by, bw, ih);
-      for (let y = p + by + 24; y < p + ih; y += 46) for (let x = bx + 18; x < bx + bw - 24; x += 38) {
-        const on = r() < .22; g.fillStyle = on ? `rgba(255,${190 + r() * 40 | 0},${110 + r() * 50 | 0},${.55 + r() * .4})` : 'rgba(255,255,255,.04)'; g.fillRect(x, y, 20, 28);
-      }
-    }
-    g.fillStyle = 'rgba(255,214,150,.95)'; g.fillRect(p + 334, p + 380, 20, 28); // a janela
-    const lg = g.createRadialGradient(p + 344, p + 394, 2, p + 344, p + 394, 70); lg.addColorStop(0, 'rgba(255,200,120,.35)'); lg.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = lg; g.fillRect(p + 260, p + 310, 170, 170);
-    vignette(g, w, h, .55); g.restore();
-    grain(g, w, h, 30, 3);
-    g.fillStyle = '#2b2720'; g.font = '500 30px Caveat, "Segoe Print", cursive'; g.fillText('4th floor. Light on again. 11:40', p + 6, h - 34);
-  }, 'night.jpg');
-  // mapa de bairro: ruas, rio, um X
+  const lines = (g, x, y, w, n, lh, seed, col = 'rgba(40,34,28,.55)', th = 5) => { const r = rng(seed); g.fillStyle = col; for (let i = 0; i < n; i++) g.fillRect(x, y + i * lh, w * (i % 7 === 6 ? .45 + r() * .3 : .86 + r() * .14), th); };
+  // A: o centro. A cena do logo, impressa em P&B, "Exhibit A"
+  const exhibit = await make(1040, 740, (g, w, h) => {
+    agedPaper(g, w, h, 21, '#e9e2d0');
+    g.fillStyle = '#141210'; g.fillRect(40, 40, w - 80, h - 140);
+    const [vx, vy, vw, vh] = LOGO_VB.split(' ').map(Number), k = Math.min((w - 140) / vw, (h - 200) / vh);
+    const sp = g.createRadialGradient(w * .45, h * .4, 20, w * .45, h * .4, w * .6); sp.addColorStop(0, '#b9b3a7'); sp.addColorStop(.6, '#7d786f'); sp.addColorStop(1, '#3a3631'); g.fillStyle = sp; g.fillRect(40, 40, w - 80, h - 140);
+    g.save(); g.translate((w - vw * k) / 2 - vx * k, 70 - vy * k); g.scale(k, k); g.fillStyle = '#0b0a09'; g.fill(new Path2D(LOGO_D), 'evenodd'); g.restore();
+    g.fillStyle = '#2a2520'; g.font = `700 30px ${TYPE}`; g.fillText('EXHIBIT A', 44, h - 52); g.font = `400 22px ${TYPE}`; g.fillText('the first sketch? — date unknown', 250, h - 52);
+    grain(g, w, h, 34, 7); vignette(g, w, h, .3);
+  }, 'exhibit-a.jpg');
+  // B: recorte de jornal, borda de baixo rasgada (PNG)
+  const news = await make(520, 700, (g, w, h) => {
+    const r = rng(4); g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, h - 40);
+    for (let x = w; x >= 0; x -= 14) g.lineTo(x, h - 40 + r() * 34); g.closePath(); g.save(); g.clip();
+    agedPaper(g, w, h, 33, '#dcd3bf');
+    g.fillStyle = '#1d1a16'; g.font = `700 22px ${SERIF}`; g.textAlign = 'center'; g.fillText('THE EVENING LEDGER', w / 2, 40); g.fillRect(24, 52, w - 48, 2); g.fillRect(24, 57, w - 48, 1);
+    g.font = `700 40px ${SERIF}`; g.fillText('THE IDEA NOBODY', w / 2, 112); g.fillText('CAN PLACE', w / 2, 156);
+    g.font = `italic 400 19px ${SERIF}`; g.fillText('Three people. Three cities. The same drawing.', w / 2, 190); g.textAlign = 'left';
+    const ph = g.createLinearGradient(0, 210, 0, 420); ph.addColorStop(0, '#6d675e'); ph.addColorStop(1, '#2a2622'); g.fillStyle = ph; g.fillRect(24, 208, w - 48, 210);
+    g.fillStyle = '#16130f'; g.fillRect(w * .58, 250, 10, 168); g.beginPath(); g.moveTo(w * .58 + 5, 250); g.lineTo(w * .58 - 60, 230); g.lineTo(w * .58 - 50, 262); g.fill(); // poste
+    const gl = g.createRadialGradient(w * .5, 300, 4, w * .5, 300, 120); gl.addColorStop(0, 'rgba(240,235,220,.55)'); gl.addColorStop(1, 'rgba(240,235,220,0)'); g.fillStyle = gl; g.fillRect(24, 208, w - 48, 210);
+    lines(g, 24, 440, (w - 64) / 2, 12, 17, 3, 'rgba(30,26,22,.5)', 4); lines(g, 40 + (w - 64) / 2, 440, (w - 64) / 2, 12, 17, 5, 'rgba(30,26,22,.5)', 4);
+    g.strokeStyle = 'rgba(200,49,42,.85)'; g.lineWidth = 3; g.beginPath(); g.moveTo(24, 476); g.lineTo(220, 474); g.stroke(); // grifo vermelho
+    grain(g, w, h, 30, 2); vignette(g, w, h, .25); g.restore();
+  }, 'clipping.png', true);
+  // C: folha datilografada, com palavra riscada e um horário sublinhado
+  const typed = await make(560, 740, (g, w, h) => {
+    agedPaper(g, w, h, 8, '#ece5d4');
+    g.fillStyle = '#26221d'; g.font = `700 24px ${TYPE}`; g.fillText('CASE FILE 0427 — ORIGIN', 40, 66);
+    g.font = `700 21px ${TYPE}`;
+    const L = ['Mon  11:40  the same shape, again.', '                on a napkin this time.', 'Tue  02:15  woke up with it.', '            drew it before coffee.', 'Wed  11:40  saw it on a poster', '            two blocks from home.', 'Thu  ——    nothing. waited.', 'Fri  11:40  someone else drew it.', '', 'Coincidence: NO.', 'Where did it start?', '', 'One thread left.'];
+    L.forEach((t, i) => g.fillText(t, 40, 124 + i * 40));
+    g.strokeStyle = '#b3261e'; g.lineWidth = 3; g.beginPath(); g.moveTo(40, 124 + 9 * 40 - 7); g.lineTo(196, 124 + 9 * 40 - 9); g.stroke(); // risca "Coincidence"
+    g.beginPath(); g.moveTo(98, 124 + 4 * 40 + 6); g.lineTo(166, 124 + 4 * 40 + 6); g.stroke();
+    g.fillStyle = '#b3261e'; g.font = `700 34px ${HANDF}`; g.fillText('why 11:40??', 300, 124 + 9 * 40 + 4);
+    grain(g, w, h, 24, 6); vignette(g, w, h, .22);
+  }, 'case-file.jpg');
+  // fotos polaroide em P&B
+  const polaroid = (draw, cap, seed) => make(460, 560, (g, w, h) => {
+    g.fillStyle = '#ece8df'; g.fillRect(0, 0, w, h); const p = 26, iw = w - p * 2, ih = iw;
+    g.save(); g.beginPath(); g.rect(p, p, iw, ih); g.clip(); g.translate(p, p); draw(g, iw, ih, rng(seed)); g.restore();
+    g.save(); g.beginPath(); g.rect(p, p, iw, ih); g.clip(); vignette(g, w, h, 0); const v = g.createRadialGradient(w / 2, p + ih / 2, ih * .2, w / 2, p + ih / 2, ih * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = v; g.fillRect(p, p, iw, ih); g.restore();
+    grain(g, w, h, 36, seed); g.fillStyle = '#2b2720'; g.font = `500 34px ${HANDF}`; g.fillText(cap, p + 4, h - 36);
+  }, 'photo-' + seed + '.jpg');
+  const win = await polaroid((g, w, h, r) => {
+    g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, w, h); g.fillStyle = '#0d0d0d'; g.fillRect(w * .1, h * .15, w * .8, h);
+    for (let y = h * .2; y < h; y += 44) for (let x = w * .14; x < w * .86; x += 40) { g.fillStyle = r() < .2 ? `rgba(230,228,220,${.4 + r() * .5})` : 'rgba(255,255,255,.05)'; g.fillRect(x, y, 20, 28); }
+    g.fillStyle = '#f2f0ea'; g.fillRect(w * .54, h * .48, 20, 28); const gl = g.createRadialGradient(w * .54 + 10, h * .48 + 14, 2, w * .54 + 10, h * .48 + 14, 60); gl.addColorStop(0, 'rgba(255,255,255,.4)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(0, 0, w, h);
+  }, '4th floor, 11:40', 11);
+  const lamp = await polaroid((g, w, h, r) => {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#4a4844'); bg.addColorStop(1, '#151413'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const cone = g.createLinearGradient(0, h * .2, 0, h); cone.addColorStop(0, 'rgba(235,232,222,.5)'); cone.addColorStop(1, 'rgba(235,232,222,.05)');
+    g.fillStyle = cone; g.beginPath(); g.moveTo(w * .46, h * .22); g.lineTo(w * .1, h); g.lineTo(w * .9, h); g.lineTo(w * .54, h * .22); g.fill();
+    g.fillStyle = '#0c0c0b'; g.fillRect(w * .48, h * .2, 8, h); g.fillRect(w * .4, h * .17, w * .22, 14);
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${r() * .06})`; g.beginPath(); g.arc(r() * w, r() * h, 20 + r() * 60, 0, 7); g.fill(); }
+  }, 'River St. — fog', 12);
+  const stairs = await polaroid((g, w, h, r) => {
+    g.fillStyle = '#2a2826'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 14; i++) { const t = i / 14, y = h * (1 - t) , x = w * (.12 + t * .5); g.fillStyle = i % 2 ? '#8d887f' : '#57534c'; g.fillRect(x, y - h / 14, w * .55 * (1 - t * .5), h / 14); }
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, w * .16, h);
+    g.fillStyle = '#0e0d0c'; g.beginPath(); g.ellipse(w * .78, h * .22, 18, 46, 0, 0, 7); g.fill(); g.fillRect(w * .78 - 6, h * .26, 12, 60); // silhueta pequena, sem rosto
+  }, 'who was here?', 13);
+  // D: página de caderno com o desenho (o pin, o board)
+  const sketch = await make(520, 680, (g, w, h) => {
+    g.fillStyle = '#efeadf'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(90,110,140,.25)'; g.lineWidth = 1.5; for (let y = 80; y < h; y += 34) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    g.strokeStyle = 'rgba(200,49,42,.35)'; g.beginPath(); g.moveTo(62, 0); g.lineTo(62, h); g.stroke();
+    g.strokeStyle = '#3a3631'; g.lineWidth = 3; g.lineCap = 'round'; const r = rng(3), jit = () => (r() - .5) * 4;
+    g.beginPath(); g.moveTo(110 + jit(), 150); g.lineTo(440 + jit(), 140); g.lineTo(446, 380 + jit()); g.lineTo(104, 390); g.closePath(); g.stroke();
+    const pts = [[160, 200], [300, 190], [390, 250], [200, 320], [340, 340]]; g.lineWidth = 2;
+    for (const [a, b] of [[0, 2], [1, 3], [0, 4], [2, 3], [1, 4]]) { g.beginPath(); g.moveTo(...pts[a]); g.lineTo(...pts[b]); g.stroke(); }
+    for (const [x, y] of pts) { g.fillStyle = '#3a3631'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); }
+    g.lineWidth = 3; g.beginPath(); g.moveTo(250, 470); g.lineTo(250, 520); g.moveTo(222, 450); g.quadraticCurveTo(250, 420, 278, 450); g.lineTo(268, 470); g.lineTo(232, 470); g.closePath(); g.stroke(); // o pin
+    g.fillStyle = '#3a3631'; g.font = `500 34px ${HANDF}`; g.fillText('p. 12 — the same board?', 86, 600); g.fillText('everything connects', 120, 110);
+    grain(g, w, h, 20, 9); vignette(g, w, h, .2);
+  }, 'sketchbook.jpg');
+  // E: mapa P&B com três pontos em vermelho
   const map = await make(760, 540, (g, w, h) => {
-    g.fillStyle = '#ddd3bd'; g.fillRect(0, 0, w, h); const r = rng(5);
-    g.strokeStyle = 'rgba(70,90,110,.45)'; g.lineWidth = 34; g.lineCap = 'round'; g.beginPath(); g.moveTo(-20, h * .78); g.bezierCurveTo(w * .3, h * .62, w * .55, h * .98, w + 20, h * .7); g.stroke();
-    g.strokeStyle = 'rgba(60,50,40,.55)';
+    agedPaper(g, w, h, 5, '#dcd5c3'); const r = rng(5);
+    g.strokeStyle = 'rgba(40,40,40,.28)'; g.lineWidth = 34; g.lineCap = 'round'; g.beginPath(); g.moveTo(-20, h * .78); g.bezierCurveTo(w * .3, h * .62, w * .55, h * .98, w + 20, h * .7); g.stroke();
+    g.strokeStyle = 'rgba(40,34,28,.55)';
     for (let i = 0; i < 9; i++) { g.lineWidth = i % 3 ? 3 : 7; const x = 40 + i * 85 + r() * 20; g.beginPath(); g.moveTo(x, -10); g.lineTo(x + (r() - .5) * 80, h + 10); g.stroke(); }
     for (let i = 0; i < 6; i++) { g.lineWidth = i % 2 ? 3 : 6; const y = 30 + i * 80 + r() * 20; g.beginPath(); g.moveTo(-10, y); g.lineTo(w + 10, y + (r() - .5) * 60); g.stroke(); }
-    g.fillStyle = 'rgba(60,50,40,.12)'; for (let i = 0; i < 26; i++) g.fillRect(r() * w, r() * h * .7, 30 + r() * 40, 20 + r() * 30);
-    g.strokeStyle = '#b3261e'; g.lineWidth = 7; g.beginPath(); g.moveTo(w * .58 - 16, h * .34 - 16); g.lineTo(w * .58 + 16, h * .34 + 16); g.moveTo(w * .58 + 16, h * .34 - 16); g.lineTo(w * .58 - 16, h * .34 + 16); g.stroke();
-    g.fillStyle = 'rgba(40,34,28,.8)'; g.font = '600 15px Inter, sans-serif'; g.fillText('RIVER ST.', 40, h * .74); g.fillText('7TH AVE', w * .47, 24);
-    grain(g, w, h, 22, 9); vignette(g, w, h, .3);
+    g.fillStyle = 'rgba(40,34,28,.1)'; for (let i = 0; i < 26; i++) g.fillRect(r() * w, r() * h * .7, 30 + r() * 40, 20 + r() * 30);
+    const P = [[w * .22, h * .3], [w * .58, h * .2], [w * .74, h * .52]];
+    g.strokeStyle = '#b3261e'; g.lineWidth = 4; g.setLineDash([10, 9]); g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.stroke(); g.setLineDash([]);
+    g.font = `700 40px ${HANDF}`; g.fillStyle = '#b3261e'; P.forEach(([x, y], i) => { g.lineWidth = 4; g.beginPath(); g.arc(x, y, 26, 0, 7); g.stroke(); g.fillText(String(i + 1), x - 9, y + 13); });
+    g.fillText('?', w * .9, h * .2);
+    g.fillStyle = 'rgba(30,26,22,.8)'; g.font = `700 15px ${SERIF}`; g.fillText('RIVER ST.', 40, h * .74); g.fillText('7TH AVE', w * .47, 24);
+    grain(g, w, h, 24, 9); vignette(g, w, h, .28);
   }, 'map.jpg');
-  return { poster, night, map };
+  // F: ingresso de cinema
+  const ticket = await make(520, 220, (g, w, h) => {
+    agedPaper(g, w, h, 14, '#e3d6b8'); g.strokeStyle = 'rgba(60,40,20,.5)'; g.setLineDash([4, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(400, 0); g.lineTo(400, h); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#2b241c'; g.font = `700 44px ${SERIF}`; g.fillText('ODEON', 30, 70); g.font = `400 22px ${TYPE}`; g.fillText('ADMIT ONE · ROW F · 7', 30, 116); g.fillText('LATE SHOW  23:10', 30, 150);
+    g.save(); g.translate(460, 110); g.rotate(-Math.PI / 2); g.font = `700 22px ${TYPE}`; g.textAlign = 'center'; g.fillText('No 1140', 0, 8); g.restore();
+    g.strokeStyle = 'rgba(179,38,30,.8)'; g.lineWidth = 4; g.strokeRect(250, 140, 130, 50); g.fillStyle = 'rgba(179,38,30,.85)'; g.font = `700 22px ${TYPE}`; g.fillText('SEEN IT', 262, 174);
+    grain(g, w, h, 24, 15); vignette(g, w, h, .3);
+  }, 'ticket.jpg');
+  // G: ficha datilografada
+  const card = await make(600, 360, (g, w, h) => {
+    g.fillStyle = '#f0ede4'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(200,49,42,.6)'; g.fillRect(0, 70, w, 2); g.fillStyle = 'rgba(70,100,150,.25)'; for (let y = 108; y < h; y += 36) g.fillRect(0, y, w, 1.5);
+    g.fillStyle = '#26221d'; g.font = `700 24px ${TYPE}`; g.fillText('SUBJECT: THE IDEA', 28, 52); g.font = `400 21px ${TYPE}`;
+    ['A board where everything connects.', 'First seen: ????', 'Last seen: here.', 'Status: OPEN'].forEach((t, i) => g.fillText(t, 28, 100 + i * 36));
+    grain(g, w, h, 18, 16); vignette(g, w, h, .18);
+  }, 'index-card.jpg');
+  return { exhibit, news, typed, win, lamp, stairs, sketch, map, ticket, card };
 }
 async function openExample() {
   if (!(await confirmDiscard())) return false;
   hideHome();
   const busy = toast('Building the example…', 0);
-  let im; try { try { await document.fonts.load('500 30px Caveat'); } catch (e) { } im = await exampleImages(); } finally { busy.remove(); }
+  let im; try { try { await Promise.all([document.fonts.load('500 30px Caveat'), document.fonts.load('400 30px "Permanent Marker"')]); } catch (e) { } im = await exampleImages(); } finally { busy.remove(); }
   for (const m of Object.values(im)) { M.set(m.id, m); idbMediaPut(m); }
-  const sd = n => (Math.imul(n + 1, 2654435761) >>> 0);
-  const note = (text, nc, x, y, w, rot, n, pin = '#c8312a') => ({ id: uid(), t: 'note', text, font: 'hand', fs: Math.round(w * .09 * 10) / 10, nc, rot, sh: sd(n), x, y, w, h: w, pin, text: '\n' + text });
-  const img = (m, x, y, w, rot, pin) => ({ id: uid(), t: 'img', m: m.id, x, y, w, h: Math.round(w * m.h / m.w), rot: 0, pin });
-  const C = NOTE_COLORS;
+  const sd = n => (Math.imul(n + 1, 2654435761) >>> 0), RED = '#c8312a', BLK = '#1c1c1c', WHT = '#eeeeef';
+  const img = (m, x, y, w, rot, pin = RED) => ({ id: uid(), t: 'img', m: m.id, x, y, w, h: Math.round(w * m.h / m.w), rot, pin });
+  const note = (text, x, y, w, rot, n, nc = NOTE_COLORS[5], pin = RED, k = .1) => ({ id: uid(), t: 'note', font: 'hand', fs: Math.round(w * k * 10) / 10, nc, rot, sh: sd(n), x, y, w, h: w, pin, text: '\n' + text });
+  const txt = (text, x, y, w, fs, font, ink, rot = 0) => ({ id: uid(), t: 'text', text, font, fs, x, y, w, h: Math.round(fs * 1.4), ink, rot });
+  const scr = (x, y, w, h, style, n, rot = 0, c = RED) => ({ id: uid(), t: 'scrib', style, c, sw: 4.4, seed: sd(40 + n), x, y, w, h, rot });
+  const Y = NOTE_COLORS[0], CR = NOTE_COLORS[5];
   const it = {
-    title: { id: uid(), t: 'text', text: 'Everything connects.', font: 'marker', fs: 74, x: 260, y: -740, w: 900, h: 100 },
-    sub: { id: uid(), t: 'text', text: 'A board for references, clues and ideas.\nYou bring the obsession.', font: 'hand', fs: 40, x: 270, y: -630, w: 760, h: 100 },
-    poster: img(im.poster, -470, -470, 560, 0, '#c8312a'),
-    night: img(im.night, 860, -300, 300, 0, '#f2c230'),
-    map: img(im.map, -1190, 300, 420, 0, '#3f7fe0'),
-    n1: note('Paste anything.\nImages, GIFs,\nlinks, colors.\n— Ctrl V', C[0], -1170, -150, 320, -2.5, 1),
-    n2: note('Pin what matters.\n— P', C[1], -680, 180, 230, 3, 2, '#1c1c1c'),
-    n3: note('Tie the clues.\nS, then drag\nfrom one to\nthe other.', C[5], 260, -230, 290, -1.5, 3),
-    n4: note('Circle what\nyou can\'t stop\nlooking at.\n— C', C[3], 700, 300, 260, 2.2, 4, '#f2c230'),
-    n5: note('Change the light.\n— L', C[4], -200, 300, 230, -3, 5, '#3f7fe0'),
-    n6: note('One .madb file.\nEverything inside.\nNothing uploaded.', C[2], 220, 340, 290, 1.4, 6, '#1c1c1c'),
-    c1: { id: uid(), t: 'color', c: '#ff5b24', x: 790, y: 640, w: 110, h: 110 },
-    c2: { id: uid(), t: 'color', c: '#c8312a', x: 920, y: 640, w: 110, h: 110 },
-    c3: { id: uid(), t: 'color', c: '#1c1c1c', x: 1050, y: 640, w: 110, h: 110 },
-    hint: { id: uid(), t: 'text', text: 'Now make it yours: select all and delete, or press N for a note.', font: 'hand', fs: 34, x: -660, y: 690, w: 1000, h: 50 },
+    exhibit: img(im.exhibit, -330, -190, 640, -1.2),
+    news: img(im.news, -1190, -690, 400, -3.5, BLK),
+    typed: img(im.typed, 730, -720, 400, 2.4, BLK),
+    win: img(im.win, -720, -600, 250, -5),
+    lamp: img(im.lamp, 340, -620, 240, 4, WHT),
+    stairs: img(im.stairs, 560, 60, 240, -3),
+    sketch: img(im.sketch, 860, 90, 330, 3.2, BLK),
+    map: img(im.map, -1180, 110, 520, 1.6),
+    ticket: img(im.ticket, 380, -150, 250, -9, BLK),
+    card: img(im.card, -560, 420, 380, -2.2),
+    q1: note('Who drew\nit first?', -430, -720, 210, 4, 1, Y),
+    q2: note('Same shape.\nAgain.', 330, 300, 200, -5, 2, CR, BLK),
+    q3: note('Before or after\nthe dream?', -60, 380, 230, 3, 3, CR),
+    q4: note('Why\n11:40?', -500, -320, 180, 6, 4, Y, BLK),
+    q5: note('Ask the\nprojectionist', 140, -380, 190, -3, 5, CR, WHT),
+    h1: note('Ctrl V\npaste anything', -1220, 560, 170, -4, 6, CR, BLK, .085),
+    h2: note('S + drag\nstring', -1040, 600, 150, 5, 7, CR, BLK, .085),
+    h3: note('C circle\nP pin\nL light', 1080, 560, 160, 3, 8, Y, BLK, .085),
   };
-  const scr = (x, y, w, h, style, n, rot = 0) => ({ id: uid(), t: 'scrib', style, c: '#c8312a', sw: 4.2, seed: sd(40 + n), x, y, w, h, rot });
-  const items = [it.poster, it.night, it.map, it.n1, it.n2, it.n3, it.n4, it.n5, it.n6, it.c1, it.c2, it.c3, it.title, it.sub, it.hint,
-    scr(980, -40, 130, 100, 'loop', 1, -8), scr(-1010, 360, 120, 90, 'tight', 2, 6), scr(250, -755, 395, 120, 'single', 3, -2)];
-  const L = (a, b, c = '#c8312a') => ({ id: uid(), a: a.id, b: b.id, c });
-  const links = [L(it.n1, it.poster), L(it.poster, it.n3), L(it.n3, it.night), L(it.n2, it.poster), L(it.n4, it.night), L(it.n5, it.n6), L(it.n6, it.n4), L(it.map, it.n2), L(it.n2, it.n5, '#eeeeef')];
-  S = { pid: uid(), name: 'The MadBoard case', items, links, board: { ...BOARD0 }, light: 'corner', lamps: null, view: { x: innerWidth / 2, y: innerHeight / 2, z: 1 } };
+  const items = [it.news, it.map, it.card, it.win, it.lamp, it.typed, it.sketch, it.stairs, it.exhibit, it.ticket, it.q1, it.q2, it.q3, it.q4, it.q5, it.h1, it.h2, it.h3,
+    txt('WHERE DID IT\nCOME FROM?', -290, -450, 700, 62, 'marker', '#1d1a16', -2),
+    txt('ONE THREAD LEFT →', 250, 600, 760, 56, 'marker', RED, -3),
+    txt('?', 1160, -40, 80, 120, 'marker', RED, 8),
+    scr(-120, -150, 230, 210, 'loop', 1, -6), scr(-1000, 150, 150, 120, 'tight', 2, 8), scr(560, 80, 250, 280, 'single', 3, -4), scr(-1215, -720, 330, 200, 'loop', 4, -3), scr(380, -170, 280, 160, 'tight', 5, -9)];
+  const L = (a, b, c = RED) => ({ id: uid(), a: a.id, b: b.id, c });
+  const E = it.exhibit, links = [L(it.news, E), L(it.typed, E), L(it.map, E), L(it.win, E), L(it.lamp, E), L(it.stairs, E), L(it.sketch, E), L(it.ticket, E), L(it.card, E), L(it.q1, E), L(it.q3, E),
+    L(it.news, it.typed), L(it.map, it.stairs), L(it.win, it.sketch), L(it.q4, it.ticket), L(it.lamp, it.map, WHT), L(it.q2, it.sketch), L(it.q5, it.ticket), L(it.win, it.q1), L(it.card, it.q3, WHT)];
+  S = { pid: uid(), name: 'The origin', items, links, board: { ...BOARD0 }, light: 'corner', lamps: null, view: { x: innerWidth / 2, y: innerHeight / 2, z: 1 } };
   fileHandle = null; undoS = []; redoS = []; sel.clear(); bname.value = S.name; fitName(); render(); fitBoard(); setDirty(false); saveSession();
   return true;
 }
