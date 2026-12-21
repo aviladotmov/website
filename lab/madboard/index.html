@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.9.0 · build 016 · 2026-12-21
+  v0.10.0 · build 017 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.9.0', build: 16, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.10.0', build: 17, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -58,7 +58,8 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #wfix .lamps [data-part=aim]{cursor:crosshair}
 #stage.lampdrag,#stage.lampdrag *{cursor:grabbing!important}
 #wboard .cork::after{display:block!important;content:'';position:absolute;inset:0;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse 75% 75% at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.22) 100%)}
-#wboard[data-l=flat] .cork::after{opacity:1}
+#wboard[data-l=flat] .cork::after{opacity:.6}
+#wboard[data-l=flat] .cork{filter:saturate(.78) brightness(1.04) contrast(1.04)}
 /* modos de luz: top (luminária de teto), corner (luz de canto, corte marcado), desk (duas luminárias articuladas), flat (neutra) */
 #wlight .bd,#wboard .lamp{transition:opacity .4s var(--ease),left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease)}
 #wboard[data-l=corner] .lamp{background:radial-gradient(ellipse 34% 30% at 76% 24%,rgba(255,206,150,.2),rgba(255,200,140,.06) 45%,rgba(0,0,0,0) 72%)}
@@ -155,6 +156,10 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #selbox .hd[data-h=sw]{left:0;bottom:0;transform:translate(-50%,50%);cursor:nesw-resize}
 #selbox .hd[data-h=se]{right:0;bottom:0;transform:translate(50%,50%);cursor:nwse-resize}
 #selbox.notext .hd{display:none}
+#selbox .hd.rot{display:none;left:50%;top:calc(-24px / var(--z));transform:translate(-50%,-50%);border-radius:50%;cursor:grab}
+#selbox .hd.rot::before{content:'';position:absolute;left:50%;top:100%;width:calc(1.5px / var(--z));height:calc(14px / var(--z));background:var(--sel);transform:translateX(-50%)}
+#selbox.canrot .hd.rot{display:block}
+#selbox.one.canrot{border-color:rgba(255,255,255,.0)}
 #selbox .dim{position:absolute;left:50%;top:100%;margin-top:calc(8px / var(--z));transform:translateX(-50%) scale(calc(1 / var(--z)));transform-origin:50% 0;font:500 10px/1 var(--mono);background:var(--sel);color:#fff;padding:3px 5px;border-radius:3px;white-space:nowrap;display:none}
 #selbox.sizing .dim{display:block}
 
@@ -267,7 +272,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
     <div id="wpin"></div>
     <div id="wlight"><canvas class="lm" width="2" height="2"></canvas><canvas class="ld" width="2" height="2"></canvas></div>
     <div id="wfix"></div>
-    <div id="wui"><div id="selbox"><i class="hd" data-h="nw"></i><i class="hd" data-h="ne"></i><i class="hd" data-h="sw"></i><i class="hd" data-h="se"></i><span class="dim"></span></div></div>
+    <div id="wui"><div id="selbox"><i class="hd" data-h="nw"></i><i class="hd" data-h="ne"></i><i class="hd" data-h="sw"></i><i class="hd" data-h="se"></i><i class="hd rot" data-h="rot" title="Rotate (Shift: 15° steps)"></i><span class="dim"></span></div></div>
   </div>
   <div id="marq"></div>
   <div id="draft"></div>
@@ -634,6 +639,8 @@ function renderFix() {
 const DEG = Math.PI / 180;
 function lampScale() { const B = S.board, W = B.w + FRAME * 2, H = B.h + FRAME * 2; return clamp(Math.sqrt(W * H) / 1700, .75, 2.6); }
 function cone(half, soft) { return { cin: Math.cos((half - soft) * DEG), cout: Math.cos(half * DEG) }; }
+// borda em ângulo: half = meio do degradê; soft0 = largura (graus) junto da fonte; softK = quanto abre a cada d0 de distância
+function edge(half, soft0, softK) { const sMax = soft0 + softK * 3; return { half: half * DEG, soft0: soft0 * DEG, softK: softK * DEG, cout: Math.cos((half + sMax / 2) * DEG), cin: Math.cos(Math.max(0, half - sMax / 2) * DEG) }; }
 function lightRig() {
   const B = S.board, F = FRAME, ox = B.x - F, oy = B.y - F, W = B.w + F * 2, H = B.h + F * 2, Lm = S.light || 'top', Dg = Math.hypot(B.w, B.h);
   if (Lm === 'corner') {
@@ -645,22 +652,25 @@ function lightRig() {
   }
   if (Lm === 'desk') return { amb: .2, vig: .5, Ls: lampList().map(l => {
     const ax = Math.cos(l.a), ay = Math.sin(l.a), back = 64 * l.s, o = lampOpening(l), k = l.i ?? 1;
-    return { x: l.hx - ax * back, y: l.hy - ay * back, ax, ay, ...cone(25, 1.6), near: LOPEN * l.s + back, fx: o.x, fy: o.y, I: 1.7 * k, d0: Dg * (.26 + .06 * k), spill: .1 };
+    return { x: l.hx - ax * back, y: l.hy - ay * back, ax, ay, ...edge(24, 3, 7), near: LOPEN * l.s + back, fx: o.x, fy: o.y, I: 1.7 * k, d0: Dg * (.26 + .06 * k), spill: .1 };
   }) };
   if (Lm === 'flat') return { amb: 1, vig: 0, Ls: [{ x: ox + W / 2, y: oy - H * 1.6, ax: 0, ay: 1, cin: -1, cout: -2, I: .55, d0: Dg * 2 }] };
   // Ceiling: tubo (luz em linha) no alto da moldura, cone para baixo
   const s = lampScale(), bw = Math.min(W * .5, 1200 * s), bh = 22 * s;
-  return { amb: .26, vig: .45, Ls: [{ x: ox + W / 2 - bw / 2 + 8 * s, x1: ox + W / 2 + bw / 2 - 8 * s, y: oy + bh * .65, ax: 0, ay: 1, ...cone(40, 4.5), I: 2.05, d0: Dg * .3 }] };
+  return { amb: .26, vig: .45, Ls: [{ x: ox + W / 2 - bw / 2 + 8 * s, x1: ox + W / 2 + bw / 2 - 8 * s, y: oy + bh * .65, ax: 0, ay: 1, ...edge(37, 26, 0), I: 2.05, d0: Dg * .3 }] };
 }
 function lightE(L, px, py) { // luz que a fonte L entrega no ponto
   let sx = L.x; if (L.x1 != null) sx = px < L.x ? L.x : px > L.x1 ? L.x1 : px;
   const dx = px - sx, dy = py - L.y, d = Math.hypot(dx, dy) || 1e-6, c = (dx * L.ax + dy * L.ay) / d;
   if (L.near && dx * L.ax + dy * L.ay < L.near) return 0; // nada atrás da boca
+  const fd = L.fx != null ? Math.hypot(px - L.fx, py - L.fy) : d, q = fd / L.d0;
   let k = c >= L.cin ? 1 : c <= L.cout ? 0 : (c - L.cout) / (L.cin - L.cout);
+  if (L.half != null && k > 0 && k < 1) { // penumbra em graus, mais larga longe da fonte
+    const sw = L.soft0 + L.softK * Math.min(q, 3); k = clamp((L.half + sw / 2 - Math.acos(c)) / sw, 0, 1);
+  }
   k = k * k * (3 - 2 * k);
   if (L.spill && c > L.cout - .35) k += L.spill * Math.min(1, (c - L.cout + .35) / .35) * (1 - k);
   if (!k) return 0;
-  const fd = L.fx != null ? Math.hypot(px - L.fx, py - L.fy) : d, q = fd / L.d0;
   return L.I * k / (1 + q * q);
 }
 // cor da luz conforme a força: forte = branco quente, fraca = laranja queimado (ganho por canal; > 1 estoura)
@@ -1102,7 +1112,9 @@ function renderSel() {
   const b = bboxOf(list);
   selbox.className = !b ? '' : list.length > 1 ? 'multi' : 'one';
   if (!b) return;
-  selbox.style.transform = `translate(${b.x}px,${b.y}px)`;
+  const one = list.length === 1 ? list[0] : null, rot = one && one.t === 'scrib' ? one.rot || 0 : 0;
+  if (one && one.t === 'scrib') selbox.classList.add('canrot');
+  selbox.style.transform = `translate(${b.x}px,${b.y}px)${rot ? ` rotate(${rot}deg)` : ''}`;
   selbox.style.width = b.w + 'px'; selbox.style.height = b.h + 'px';
 }
 
@@ -1372,7 +1384,7 @@ stage.addEventListener('pointerdown', e => {
   if (e.button === 2) { if (id && !sel.has(id)) { sel = new Set([id]); render(); } return; }
   if (e.button !== 0) return;
   const hd = e.target.closest('.hd');
-  if (hd) { startResize(e, hd.dataset.h); return; }
+  if (hd) { if (hd.dataset.h === 'rot') startRotate(e); else startResize(e, hd.dataset.h); return; }
   if (tool === 'text') { e.preventDefault(); createText(p); setTool('select'); return; }
   if (tool === 'note') { e.preventDefault(); createNote(p); setTool('select'); return; }
   if (tool === 'string') { if (el && byId(id) && byId(id).t !== 'sec') { act = { k: 'string', a: id, to: p }; stage.setPointerCapture(e.pointerId); } else toast('Drag from one item to another.', 1600); return; }
@@ -1396,6 +1408,12 @@ function startMove(e, p) {
   let ids = new Set(sel);
   for (const id of sel) { const it = byId(id); if (it && it.t === 'sec') containedIn(it).forEach(c => ids.add(c.id)); }
   act = { k: 'move', p0: p, sx: e.clientX, sy: e.clientY, ids, alt: e.altKey, start: null, moved: false };
+  stage.setPointerCapture(e.pointerId);
+}
+function startRotate(e) { // gira o rabisco em torno do centro
+  const it = byId([...sel][0]); if (!it) return;
+  const cx = it.x + it.w / 2, cy = it.y + it.h / 2, p = toWorld(e.clientX, e.clientY);
+  act = { k: 'rotate', it, cx, cy, a0: Math.atan2(p.y - cy, p.x - cx), r0: it.rot || 0, moved: false };
   stage.setPointerCapture(e.pointerId);
 }
 function startResize(e, h) {
@@ -1459,10 +1477,18 @@ stage.addEventListener('pointermove', e => {
     for (const [id, o] of act.start) { const it = byId(id); if (it) { it.x = Math.round(o.x + dx); it.y = Math.round(o.y + dy); } }
     render(); return;
   }
+  if (act.k === 'rotate') {
+    if (!act.moved) { act.moved = true; pushUndo(); }
+    let r = act.r0 + (Math.atan2(p.y - act.cy, p.x - act.cx) - act.a0) * 180 / Math.PI;
+    r = ((r + 540) % 360) - 180; r = e.shiftKey ? Math.round(r / 15) * 15 : Math.round(r * 10) / 10;
+    act.it.rot = Math.abs(r) < .05 ? 0 : r; render(); return;
+  }
   if (act.k === 'resize') {
     if (!act.moved) { act.moved = true; pushUndo(); selbox.classList.add('sizing'); }
     const { b, ax, ay, h } = act;
     const cx = h.includes('w') ? b.x : b.x + b.w, cy = h.includes('n') ? b.y : b.y + b.h; // canto original arrastado
+    const r1 = act.list.length === 1 ? (act.list[0].it.rot || 0) * Math.PI / 180 : 0;
+    if (r1 && act.list[0].it.t === 'scrib') { const mx = b.x + b.w / 2, my = b.y + b.h / 2, dx = p.x - mx, dy = p.y - my, c = Math.cos(-r1), sn = Math.sin(-r1); p.x = mx + dx * c - dy * sn; p.y = my + dx * sn + dy * c; }
     let sx = (p.x - ax) / (cx - ax), sy = (p.y - ay) / (cy - ay);
     sx = Math.max(sx, 0.02); sy = Math.max(sy, 0.02);
     const one = act.list.length === 1 ? act.list[0].it : null;
@@ -1491,6 +1517,7 @@ stage.addEventListener('pointerup', e => {
   if (!act) return;
   const a = act; act = null;
   if (a.k === 'board') { boardDragging(false); stage.style.cursor = ''; return; }
+  if (a.k === 'rotate') { if (a.moved) setDirty(true); return; }
   if (a.k === 'lamp') { stage.classList.remove('lampdrag'); if (a.moved) { setDirty(true); scheduleSession(); } return; }
   stage.classList.remove('panning'); $('#marq').style.display = 'none'; $('#draft').style.display = 'none'; selbox.classList.remove('sizing');
   if (a.k === 'pan') scheduleSession(true);
