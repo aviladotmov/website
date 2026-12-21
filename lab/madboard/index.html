@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.6.2 · build 012 · 2026-12-21
+  v0.7.0 · build 013 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.6.2', build: 12, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.7.0', build: 13, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -46,19 +46,24 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #wlight{position:absolute;left:0;top:0;pointer-events:none}
 #wlight .bd{position:absolute;transition:left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease)}
 #wlight.now .bd{transition:none}
-#wlight .dark{background:radial-gradient(ellipse 44% 88% at 50% -4%,rgba(0,0,0,0) 0,rgba(0,0,0,.06) 30%,rgba(0,0,0,.34) 58%,rgba(0,0,0,.6) 80%,rgba(0,0,0,.7) 100%)}
-#wlight .glow{mix-blend-mode:soft-light;background:radial-gradient(ellipse 36% 60% at 50% 0,rgba(255,232,190,1),rgba(255,220,170,.45) 40%,rgba(255,214,160,0) 75%)}
-#wlight .hot{mix-blend-mode:screen;background:radial-gradient(ellipse 26% 20% at 50% 0,rgba(255,214,150,.42),rgba(255,200,130,.14) 45%,rgba(255,200,130,0) 100%)}
-#wlight[data-l=corner] .hot{background:radial-gradient(ellipse 34% 30% at 100% 0,rgba(255,206,140,.4),rgba(255,190,120,.12) 50%,rgba(255,190,120,0) 100%)}
+/* luz em duas camadas: (1) .vig = luz central de base, cantos escuros (todas as opções);
+   (2) a luz da luminária SOMA por cima (.glow soft-light + .hot screen); .dark só para o corte de sombra (Corner/Lamps).
+   Neutral: só uma vinheta leve na cortiça (por baixo dos itens, não muda as cores deles). */
+#wlight .vig{background:radial-gradient(ellipse 62% 66% at 50% 46%,rgba(0,0,0,.1) 0,rgba(0,0,0,.24) 38%,rgba(0,0,0,.56) 74%,rgba(0,0,0,.76) 100%)}
+#wlight .dark{opacity:0}
+#wlight .glow{mix-blend-mode:soft-light;background:radial-gradient(ellipse 40% 118% at 50% -2%,rgba(255,232,190,1) 0,rgba(255,222,172,.62) 30%,rgba(255,214,160,.26) 62%,rgba(255,214,160,.06) 88%,rgba(255,214,160,0) 100%)}
+#wlight .hot{mix-blend-mode:screen;background:radial-gradient(ellipse 28% 24% at 50% 0,rgba(255,214,150,.42),rgba(255,200,130,.14) 45%,rgba(255,200,130,0) 100%),radial-gradient(ellipse 30% 90% at 50% 0,rgba(255,210,150,.08),rgba(255,210,150,0) 100%)}
+#wlight[data-l=corner] .dark{opacity:1;background:linear-gradient(232deg,rgba(0,0,0,0) 0,rgba(0,0,0,.02) 30%,rgba(0,0,0,.34) 34%,rgba(0,0,0,.42) 100%)}
+#wlight[data-l=corner] .glow{background:radial-gradient(ellipse 80% 110% at 98% 0,rgba(255,206,140,1),rgba(255,190,120,.45) 40%,rgba(255,190,120,.12) 75%,rgba(255,190,120,0) 100%)}
+#wlight[data-l=corner] .hot{background:radial-gradient(ellipse 34% 30% at 100% 0,rgba(255,206,140,.42),rgba(255,190,120,.12) 50%,rgba(255,190,120,0) 100%)}
+#wlight[data-l=desk] .dark{opacity:1;background:rgba(0,0,0,.36);-webkit-mask-image:radial-gradient(ellipse 40% 55% at 9% 14%,transparent 0,rgba(0,0,0,.4) 50%,#000 100%),radial-gradient(ellipse 40% 55% at 91% 50%,transparent 0,rgba(0,0,0,.4) 50%,#000 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
+#wlight[data-l=desk] .glow{background:radial-gradient(ellipse 42% 58% at 8% 12%,rgba(255,214,150,1),rgba(255,200,130,.35) 50%,rgba(255,200,130,0) 85%),radial-gradient(ellipse 42% 58% at 92% 50%,rgba(255,214,150,1),rgba(255,200,130,.35) 50%,rgba(255,200,130,0) 85%)}
 #wlight[data-l=desk] .hot{background:radial-gradient(ellipse 16% 18% at 4% 8%,rgba(255,214,150,.45),rgba(255,214,150,0) 100%),radial-gradient(ellipse 16% 18% at 96% 50%,rgba(255,214,150,.45),rgba(255,214,150,0) 100%)}
-#wlight[data-l=flat] .hot{opacity:0}
+#wlight[data-l=flat] .bd{opacity:0}
+#wboard .cork::after{display:block!important;content:'';position:absolute;inset:0;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse 75% 75% at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.22) 100%)}
+#wboard[data-l=flat] .cork::after{opacity:1}
 /* modos de luz: top (luminária de teto), corner (luz de canto, corte marcado), desk (duas luminárias articuladas), flat (neutra) */
-#wlight .dark,#wlight .glow,#wboard .lamp{transition:opacity .4s var(--ease)}
-#wlight[data-l=corner] .dark{background:linear-gradient(232deg,rgba(0,0,0,0) 0,rgba(0,0,0,.04) 30%,rgba(0,0,0,.56) 34%,rgba(0,0,0,.7) 100%)}
-#wlight[data-l=corner] .glow{background:radial-gradient(ellipse 75% 85% at 96% 0,rgba(255,206,140,.95),rgba(255,190,120,.35) 45%,rgba(255,190,120,0) 72%)}
-#wlight[data-l=desk] .dark{background:rgba(0,0,0,.7);-webkit-mask-image:radial-gradient(ellipse 34% 46% at 9% 14%,transparent 0,rgba(0,0,0,.35) 45%,#000 100%),radial-gradient(ellipse 34% 46% at 91% 50%,transparent 0,rgba(0,0,0,.35) 45%,#000 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
-#wlight[data-l=desk] .glow{background:radial-gradient(ellipse 36% 48% at 8% 12%,rgba(255,214,150,.95),rgba(255,200,130,.3) 50%,rgba(255,200,130,0) 80%),radial-gradient(ellipse 36% 48% at 92% 50%,rgba(255,214,150,.95),rgba(255,200,130,.3) 50%,rgba(255,200,130,0) 80%)}
-#wlight[data-l=flat] .dark,#wlight[data-l=flat] .glow,#wboard[data-l=flat] .lamp{opacity:0}
+#wlight .bd,#wboard .lamp{transition:opacity .4s var(--ease),left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease)}
 #wboard[data-l=corner] .lamp{background:radial-gradient(ellipse 34% 30% at 76% 24%,rgba(255,206,150,.2),rgba(255,200,140,.06) 45%,rgba(0,0,0,0) 72%)}
 #wboard[data-l=desk] .lamp{background:radial-gradient(ellipse 16% 16% at 27% 31%,rgba(255,214,160,.24),rgba(0,0,0,0) 70%),radial-gradient(ellipse 16% 16% at 73% 50%,rgba(255,214,160,.24),rgba(0,0,0,0) 70%)}
 #wfix{position:absolute;left:0;top:0;pointer-events:none}
@@ -70,7 +75,6 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #wboard .shadow{box-shadow:0 40px 90px rgba(0,0,0,.65),0 10px 24px rgba(0,0,0,.5);border-radius:3px}
 #wboard .cork::before{content:'';position:absolute;inset:0;background:var(--cork) 311px 187px/1490px 1490px;opacity:.45}
 #wboard .cork{filter:saturate(.72) brightness(.8) contrast(1.05);background-color:#9a6c40;background-size:860px 860px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 10px 22px rgba(0,0,0,.5),inset 0 -4px 12px rgba(0,0,0,.25)}
-#wboard .cork::after{display:none;content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 42%,rgba(0,0,0,0) 40%,rgba(0,0,0,.34) 100%),linear-gradient(180deg,rgba(255,236,200,.06),rgba(0,0,0,.08))}
 #wboard .fr{background-color:#2e1c12}
 #wboard .fr::after{content:'';position:absolute;inset:0}
 #wboard .fr.t{background-size:1100px 275px;background-position:0 -60px}
@@ -181,6 +185,12 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 .tip.show{opacity:1}
 .tip kbd{border-color:#333;padding:2px 4px}
 
+#lightsw{position:fixed;z-index:15;display:flex;gap:2px;padding:3px;background:rgba(14,13,12,.78);border:1px solid rgba(255,255,255,.08);border-radius:9px;transform:translate(-50%,-100%);backdrop-filter:blur(6px);transition:opacity .2s}
+#lightsw button{height:24px;padding:0 9px;border-radius:6px;font:500 11px/1 var(--sans);color:var(--dim2);display:flex;align-items:center;gap:5px;white-space:nowrap}
+#lightsw button:hover{color:var(--text);background:rgba(255,255,255,.06)}
+#lightsw button.on{color:#ffe2b0;background:rgba(255,200,130,.14)}
+#lightsw button i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+#lightsw.off{opacity:0;pointer-events:none}
 #zoom{position:fixed;right:12px;bottom:16px;display:flex;align-items:center;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;z-index:20}
 #zoom button{height:30px;min-width:30px;padding:0 8px;border-radius:7px;color:var(--dim);font:500 11px/1 var(--mono);display:flex;align-items:center;justify-content:center}
 #zoom button:hover{background:var(--panel2);color:var(--text)}
@@ -257,7 +267,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
     <svg id="wstr"></svg>
     <svg width="0" height="0" style="position:absolute"><defs><pattern id="ptex" patternUnits="userSpaceOnUse" width="90" height="90"><image id="ptexi" width="90" height="90" preserveAspectRatio="none"/></pattern><radialGradient id="phl" cx=".36" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".18" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient><linearGradient id="pndl" x1="0" x2="1"><stop offset="0" stop-color="#6d7075"/><stop offset=".45" stop-color="#e8eaee"/><stop offset="1" stop-color="#55585d"/></linearGradient><filter id="nblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="nband" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset=".14" stop-color="#000" stop-opacity=".035"/><stop offset=".17" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".04"/></linearGradient><linearGradient id="pg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient></defs></svg>
     <div id="wpin"></div>
-    <div id="wlight"><div class="bd dark"></div><div class="bd glow"></div><div class="bd hot"></div></div>
+    <div id="wlight"><div class="bd vig"></div><div class="bd dark"></div><div class="bd glow"></div><div class="bd hot"></div></div>
     <div id="wfix"></div>
     <div id="wui"><div id="selbox"><i class="hd" data-h="nw"></i><i class="hd" data-h="ne"></i><i class="hd" data-h="sw"></i><i class="hd" data-h="se"></i><span class="dim"></span></div></div>
   </div>
@@ -293,6 +303,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
   <button id="bTidy" data-tip="Tidy up selection" data-k="Ctrl Alt T"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg></button>
 </div>
 
+<div id="lightsw"></div>
 <div id="zoom">
   <button id="zOut" title="Zoom out (Ctrl −)">−</button>
   <button id="zpct" title="Zoom to fit (Shift 1)">100%</button>
@@ -414,6 +425,7 @@ function applyCam() {
   const { x, y, z } = S.view;
   world.style.transform = `translate(${x}px,${y}px) scale(${z})`;
   world.style.setProperty('--z', z);
+  placeLightSw();
   stage.style.setProperty('--wx', x + 'px'); stage.style.setProperty('--wy', y + 'px'); stage.style.setProperty('--ws', 576 * z + 'px');
   $('#zpct').textContent = Math.round(z * 100) + '%';
   if (S.links && S.links.length && !strRaf) strRaf = requestAnimationFrame(() => { strRaf = 0; renderStrings(); });
@@ -538,7 +550,7 @@ function renderBoard() {
   set('.shadow', ox, oy, W, H); set('.cork', B.x, B.y, B.w, B.h);
   set('.lamp', ox - W * .6, oy - H * .6, W * 2.2, H * 2.2);
   const L = (q, l, t, w, h) => { const e = document.querySelector('#wlight ' + q); Object.assign(e.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' }); };
-  L('.dark', ox, oy, W, H); L('.glow', ox, oy, W, H); L('.hot', ox, oy, W, H);
+  L('.vig', ox, oy, W, H); L('.dark', ox, oy, W, H); L('.glow', ox, oy, W, H); L('.hot', ox, oy, W, H);
   set('.fr.t', ox, oy, W, F, `polygon(0 0,100% 0,calc(100% - ${F}px) 100%,${F}px 100%)`);
   set('.fr.b', ox, B.y + B.h, W, F, `polygon(${F}px 0,calc(100% - ${F}px) 0,100% 100%,0 100%)`);
   set('.fr.l', ox, oy, F, H, `polygon(0 0,100% ${F}px,100% calc(100% - ${F}px),0 100%)`);
@@ -569,7 +581,7 @@ const DESK_LAMP = `<svg viewBox="0 0 420 700" width="100%" height="100%" style="
 </g></svg>`;
 function renderFix() {
   const B = S.board, fx = $('#wfix'), Lm = S.light || 'top';
-  $('#wlight').dataset.l = Lm; $('#wboard').dataset.l = Lm;
+  $('#wlight').dataset.l = Lm; $('#wboard').dataset.l = Lm; placeLightSw();
   if (!B) return;
   const F = FRAME, ox = B.x - F, oy = B.y - F, W = B.w + F * 2, H = B.h + F * 2;
   const s = clamp(Math.sqrt(W * H) / 1700, .75, 2.6);
@@ -586,6 +598,18 @@ function renderFix() {
     box(b, ox + W - 46 * s - (420 - 400) * s, oy + H * .5 - 185 * s, lw, lh, 'scaleX(-1)');
   }
 }
+function placeLightSw() { // fica logo acima da luminária (ou do meio da moldura de cima, sem luminária)
+  const sw = $('#lightsw'), B = S.board; if (!B || !sw) return;
+  const Lm = S.light || 'top', W = B.w + FRAME * 2, H = B.h + FRAME * 2, s = clamp(Math.sqrt(W * H) / 1700, .75, 2.6);
+  let wx = B.x + B.w / 2, wy = B.y - FRAME;
+  if (Lm === 'top') wy -= 22 * s * .35 + 36;
+  const z = S.view.z, x = wx * z + S.view.x, y = wy * z + S.view.y - 10;
+  sw.style.left = x + 'px'; sw.style.top = Math.max(y, 62) + 'px';
+  sw.classList.toggle('off', B.w * z < 360 || x < 0 || x > innerWidth || y > innerHeight - 80);
+  if (sw._l !== Lm) { sw._l = Lm; sw.innerHTML = LIGHTS.map(l => `<button data-l="${l.v}" class="${l.v === Lm ? 'on' : ''}" title="Light: ${l.label} (L)"><i></i>${l.label}</button>`).join(''); }
+}
+$('#lightsw').addEventListener('pointerdown', e => e.stopPropagation());
+$('#lightsw').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLight(b.dataset.l); });
 function setLight(v) { if ((S.light || 'top') === v) return; S.light = v; renderFix(); setDirty(true); toast('Light: ' + LIGHTS.find(l => l.v === v).label); }
 function fitBoard() { ensureBoard(); const B = S.board; fitTo([{ x: B.x - FRAME, y: B.y - FRAME, w: B.w + FRAME * 2, h: B.h + FRAME * 2 }], 1); }
 
