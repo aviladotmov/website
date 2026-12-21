@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Animov Studio
-  v0.16.0 · build 033 · 2026-12-20
+  v0.17.0 · build 034 · 2026-12-20
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -1091,6 +1091,11 @@ header{border-bottom:0;padding:0 10px 0 12px;gap:12px}
 .bfold .car{width:18px;font-size:14px;line-height:1;text-align:center;color:var(--dim)}
 #ruler,#ruler *,#tlheads,#tlin{user-select:none;-webkit-user-select:none}
 #logoHome{cursor:pointer}
+/* v0.17.0 · reordenar trilhas de áudio arrastando o cabeçalho */
+#tlheads .h-a{cursor:grab}
+#tlheads .h-a.tkdrag{opacity:.45}
+#tkline{position:absolute;left:6px;right:6px;height:2px;background:var(--accent);border-radius:2px;pointer-events:none;z-index:5;box-shadow:0 0 6px rgba(255,91,36,.6)}
+#tlheads{position:relative}
 </style>
 </head>
 <body>
@@ -1308,7 +1313,10 @@ header{border-bottom:0;padding:0 10px 0 12px;gap:12px}
     <span><kbd>Space</kbd></span><span>Play / pause</span>
     <span><kbd>R</kbd></span><span>Record a guide voice-over while the film plays</span>
     <span><kbd>N</kbd></span><span>Storyboard with notes</span>
-    <span><kbd>C</kbd></span><span>Cut at the playhead (timeline)</span>
+    <span><kbd>C</kbd></span><span>Cut at the playhead (timeline): the selected scene or audio clip; with nothing selected, everything under the playhead</span>
+    <span><kbd>Ctrl D</kbd></span><span>Duplicate the selected scenes (the copy goes right after; only the image, not the audio)</span>
+    <span><kbd>Alt</kbd>+drag</span><span>Drag a copy of a scene or audio clip, leaving the original in place</span>
+    <span>Drag a track name</span><span>Change the order of the audio tracks</span>
     <span><kbd>S</kbd></span><span>Slip tool (timeline)</span>
     <span><kbd>↑</kbd><kbd>↓</kbd></span><span>Previous / next cut or marker</span>
     <span><kbd>Alt</kbd>+click</span><span>In the Timeline, select only the image of a scene (without the audio that goes with it)</span>
@@ -3322,7 +3330,7 @@ if (LANG !== 'en') document.addEventListener('DOMContentLoaded', () => {
     .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder'] });
 });
 /* versão e novidades da tela inicial: atualize a cada entrega (só features novas; "Bugs fixed" fecha a lista) */
-const APP = { name: 'Animov Studio', version: '0.16.0', build: 33, date: '2026-12-20' };
+const APP = { name: 'Animov Studio', version: '0.17.0', build: 34, date: '2026-12-20' };
 console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 /* "What's new" da tela inicial: só o que é útil e atrativo para quem usa (do mais novo para o mais antigo), fechando com "Bugs fixed".
    O registro técnico completo fica no CHANGELOG. */
@@ -3409,6 +3417,7 @@ const animDefault = type => type === 'zin' || type === 'zout' ? 0.15 : 0.1;
 function tfAt(v, p) { // p: 0 (início) .. 1 (fim)
   const b = tfOf(v), a = animOf(v); if (!a) return b;
   p = clamp(p, 0, 1); const q = a.amt;
+  if (a.r) p = a.r[0] + (a.r[1] - a.r[0]) * p; // v0.17.0: cena cortada continua o movimento da cena original
   switch (a.type) {
     case 'zin': return { ...b, s: b.s * (1 + q * p) };
     case 'zout': return { ...b, s: b.s * (1 + q * (1 - p)) };
@@ -3801,7 +3810,7 @@ function animFrame(m, lt, loop = true) { // síncrono (preview): devolve o quadr
 }
 async function animFrameAsync(m, lt, loop = true) { return (await gifLoad(m, gifIndex(m, lt, loop))) || m.img; } // export: quadro exato
 function gifDrop(m) { for (const [k, x] of GC.map) if (k.startsWith(m.id + ':')) { x.bmp.close(); GC.bytes -= x.by; GC.map.delete(k); } try { if (m.gdec) m.gdec.close(); } catch (e) { } }
-const imgSrc = (m, v, lt) => isAnim(m) ? animFrame(m, lt, v.loop !== false) : m.img;
+const imgSrc = (m, v, lt) => isAnim(m) ? animFrame(m, lt + (v.gin || 0), v.loop !== false) : m.img; // gin: GIF continua depois do split (v0.17.0)
 const imgDur = m => isAnim(m) ? 3 : 2; // duração padrão: GIF entra com 3s, imagem parada com 2s
 function loadImg(url) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
 async function decodeAudio(f) { try { const buf = await f.arrayBuffer(); return await actx.decodeAudioData(buf); } catch (e) { return null; } }
@@ -4658,6 +4667,63 @@ function cycleVersion(dir) {
   setActiveVersion(sc, n.id); toast(`${sceneName(S.scenes.indexOf(sc))} · V${sc.versions.indexOf(n) + 1}`, 1200);
 }
 
+/* v0.17.0 · split de cena (roadmap 22.1): corta a cena na agulha em duas; o total não muda (razor do Premiere).
+   Cada versão continua de onde parou (vídeo pelo in, GIF pelo gin, animação de enquadramento pelo trecho r).
+   As notas vão para as duas metades; a transição de entrada fica na primeira; os áudios presos ficam onde estão
+   e passam a pertencer à metade onde começam. */
+const sceneUnder = t => { const r = sceneAt(t); return r ? r.sc : null; };
+function splitScene(sc, t, undo = true) {
+  const i = S.scenes.indexOf(sc); if (i < 0) return null;
+  const st = startOf(sc), off = snapF(t - st);
+  if (off < 1 / FPS || sc.dur - off < 1 / FPS) return null;
+  if (undo) pushUndo();
+  const b = cloneScene(sc), f = off / sc.dur;
+  for (let k = 0; k < sc.versions.length; k++) {
+    const va = sc.versions[k], vb = b.versions[k];
+    vb.in = (va.in || 0) + off;
+    const m = M.get(va.media); if (m && isAnim(m)) vb.gin = (va.gin || 0) + off;
+    if (animOf(va)) { const r = va.anim.r || [0, 1], mid = r[0] + (r[1] - r[0]) * f; va.anim = { ...va.anim, r: [r[0], mid] }; vb.anim = { ...vb.anim, r: [mid, r[1]] }; }
+  }
+  delete b.tin; b.dur = snapF(sc.dur - off); sc.dur = off;
+  S.scenes.splice(i + 1, 0, b);
+  return b;
+}
+function splitSceneAt(t, sc) {
+  sc = sc || sceneUnder(t); if (!sc) { toast('No scene under the playhead.'); return; }
+  const b = splitScene(sc, t);
+  if (!b) { toast('Move the playhead inside the scene to cut it.'); return; }
+  msel.clear(), sel = { type: 'scene', id: b.id }; renderAll(); restartIfPlaying();
+}
+/* v0.17.0 · duplicar cena (roadmap 22.2): a cópia entra logo depois da original e leva só a imagem
+   (versões, notas, duração, transição); os áudios presos não vão junto. As seguintes andam para frente. */
+function dropSceneCopy(sc, idx) { // Alt+arrastar (v0.17.0): solta uma cópia em idx; a original fica no lugar
+  pushUndo(); const cp = cloneScene(sc); withSync(() => S.scenes.splice(idx, 0, cp));
+  msel.clear(), sel = { type: 'scene', id: cp.id }; return cp;
+}
+function duplicateScenes(list) {
+  list = (list || selScenes()).slice().sort((a, b) => S.scenes.indexOf(a) - S.scenes.indexOf(b)); if (!list.length) return;
+  pushUndo(); const news = [];
+  withSync(() => { const last = list[list.length - 1], at = S.scenes.indexOf(last) + 1; const cp = list.map(cloneScene); S.scenes.splice(at, 0, ...cp); news.push(...cp); });
+  msel.clear(); if (news.length > 1) news.forEach(x => msel.add(x.id)); sel = { type: 'scene', id: news[news.length - 1].id };
+  if (view === 'timeline') playhead = startOf(news[0]);
+  renderAll(); restartIfPlaying(); toast(news.length > 1 ? `${news.length} scenes duplicated.` : 'Scene duplicated.', 1400);
+}
+/* C: com um áudio selecionado, corta só ele; com uma cena selecionada, corta a cena na agulha;
+   sem seleção, corta tudo o que está na agulha (cena e áudios), como o Add Edit do Premiere. */
+function cutAtPlayhead() {
+  const t = playhead;
+  if (sel && sel.type === 'clip' && !multiSel()) { splitAt(t, sel.id); return; }
+  if (sel && sel.type === 'scene' && !multiSel()) { splitSceneAt(t); return; }
+  const sc = sceneUnder(t), st = sc ? startOf(sc) : 0, inSc = sc && t - st >= 1 / FPS && sc.dur - (t - st) >= 1 / FPS;
+  const hasA = S.tracks.some(tr => tr.clips.some(c => t > c.start + 1 / FPS && t < c.start + (c.out - c.in) - 1 / FPS));
+  if (!inSc && !hasA) { toast('Nothing under the playhead to cut.'); return; }
+  pushUndo(); let last = null;
+  if (inSc) { const b = splitScene(sc, t, false); if (b) last = { type: 'scene', id: b.id }; }
+  if (hasA) for (const tr of S.tracks) for (const c of [...tr.clips]) if (t > c.start + 1 / FPS && t < c.start + (c.out - c.in) - 1 / FPS) {
+    const cut = snapF(t), cutIn = c.in + (cut - c.start), c2 = { ...c, id: uid(), start: cut, in: cutIn }; c.out = cutIn; tr.clips.push(c2); if (!last) last = { type: 'clip', id: c2.id };
+  }
+  msel.clear(), sel = last; renderAll(); restartIfPlaying();
+}
 function splitAt(t, clipId) {
   const targets = [];
   for (const tr of S.tracks) for (const c of tr.clips) {
@@ -4714,7 +4780,8 @@ function onCardDown(e, sid) {
   const sc = findScene(sid); if (!sc) return;
   if (isMod(e)) { selToggle('scene', sid); return; }
   if (e.shiftKey) { selRange(sid); return; }
-  if (isSel(sid) && selScenes().length > 1) { groupSceneDrag(e, sc, 'board'); return; }
+  const copy = e.altKey; // v0.17.0: Alt+arrastar solta uma cópia e deixa a original no lugar
+  if (!copy && isSel(sid) && selScenes().length > 1) { groupSceneDrag(e, sc, 'board'); return; }
   const x0 = e.clientX, y0 = e.clientY; let started = false, ghost = null;
   D = {
     move(ev) {
@@ -4722,17 +4789,18 @@ function onCardDown(e, sid) {
         if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return;
         started = true; closeVMenu();
         const v = activeV(sc), g = BL, gw = g.tw || g.cw; const w = Math.min(gw, 220), h = Math.round(w * g.th / gw);
-        ghost = makeGhost(thumbFor(v.media, v.in), `${sceneName(S.scenes.indexOf(sc))} · DRAGGING`, w, h);
-        DS.sceneId = sc.id; DS.slotDur = sc.dur;
+        ghost = makeGhost(thumbFor(v.media, v.in), `${sceneName(S.scenes.indexOf(sc))} · ${copy ? 'COPY' : 'DRAGGING'}`, w, h);
+        if (!copy) DS.sceneId = sc.id; DS.slotDur = sc.dur;
       }
       moveGhost(ghost, ev);
-      const t = boardTarget(ev.clientX, ev.clientY, S.scenes.length - 1, false);
+      const t = boardTarget(ev.clientX, ev.clientY, copy ? S.scenes.length : S.scenes.length - 1, false);
       if (t.idx !== DS.slot) { DS.slot = t.idx; renderBoard(); }
       autoScroll($('#board'), ev);
     },
     up(ev, cancel) {
       if (!started) { select('scene', sid); seek(startOf(sc)); return; }
       ghost.remove();
+      if (copy) { const at = DS.slot; clearDS(); if (!cancel && at != null) { const cp = dropSceneCopy(sc, at); renderAll(); seekQuiet(startOf(cp)); restartIfPlaying(); } else renderAll(); return; }
       if (!cancel && DS.slot != null) {
         const rest = S.scenes.filter(s => s !== sc);
         if (rest.indexOf(sc) === -1 && S.scenes.indexOf(sc) !== DS.slot) { pushUndo(); rest.splice(DS.slot, 0, sc); withSync(() => { S.scenes = rest; }); }
@@ -4880,7 +4948,7 @@ function onBlkDown(e, sid) {
     };
     return;
   }
-  if ((slipMode || e.altKey) && m && m.kind === 'video') {
+  if (slipMode && m && m.kind === 'video') { // v0.17.0: Alt+arrastar virou duplicar; o slip fica no modo Slip (S)
     let changed = false; const maxIn = Math.max(0, m.duration - 1 / FPS);
     D = {
       move(ev) {
@@ -4893,17 +4961,17 @@ function onBlkDown(e, sid) {
     };
     return;
   }
-  let started = false, ghost = null; const y0 = e.clientY;
+  let started = false, ghost = null; const y0 = e.clientY, copy = e.altKey;
   D = {
     move(ev) {
       if (!started) {
         if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return;
-        started = true; DS.sceneId = sc.id; DS.slotDur = sc.dur;
+        started = true; if (!copy) DS.sceneId = sc.id; DS.slotDur = sc.dur;
         const w = 150, h = S.format === '9:16' ? 200 : 84;
-        ghost = makeGhost(thumbFor(v.media, v.in), `${sceneName(S.scenes.indexOf(sc))} · DRAGGING`, w, h);
+        ghost = makeGhost(thumbFor(v.media, v.in), `${sceneName(S.scenes.indexOf(sc))} · ${copy ? 'COPY' : 'DRAGGING'}`, w, h);
       }
       moveGhost(ghost, ev);
-      const rest = S.scenes.filter(s => s !== sc);
+      const rest = copy ? S.scenes : S.scenes.filter(s => s !== sc);
       const t = tlVideoTarget(ev.clientX, false, rest);
       if (t.idx !== DS.slot) { DS.slot = t.idx; renderTimeline(); }
       autoScroll($('#tlscroll'), ev);
@@ -4911,6 +4979,7 @@ function onBlkDown(e, sid) {
     up(ev, cancel) {
       if (!started) { return; }
       ghost.remove();
+      if (copy) { const at = DS.slot; clearDS(); if (!cancel && at != null) dropSceneCopy(sc, at); renderAll(); restartIfPlaying(); return; }
       if (!cancel && DS.slot != null) { const rest = S.scenes.filter(s => s !== sc); if (S.scenes.indexOf(sc) !== DS.slot) { pushUndo(); rest.splice(DS.slot, 0, sc); withSync(() => { S.scenes = rest; }); } }
       clearDS(); renderAll(); restartIfPlaying();
     }
@@ -4936,7 +5005,8 @@ function onClipDown(e, cid) {
   $('#tl').classList.add('noanim');
   D = {
     move(ev) {
-      if (!changed) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 3) return; pushUndo(); changed = true; }
+      if (!changed) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 3) return; pushUndo(); changed = true;
+        if (!hdl && e.altKey) f.track.clips.push({ ...JSON.parse(JSON.stringify(c)), id: uid() }); } // v0.17.0: Alt+arrastar deixa uma cópia no lugar
       const dx = (ev.clientX - x0) / pps;
       if (hdl && hdl.classList.contains('l')) {
         let ns = snapTo(snapF(o.start + dx), cands); let d = ns - o.start;
@@ -5103,6 +5173,28 @@ function renameTrack(tid) {
   inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); }; inp.onblur = () => end(true); inp.onpointerdown = e => e.stopPropagation();
 }
 document.addEventListener('dblclick', e => { const r = e.target.closest('#tlheads [data-rntrack]'); if (r) renameTrack(r.dataset.rntrack); });
+/* v0.17.0 · reordenar trilhas de áudio (roadmap 22.4): arrastar o cabeçalho para cima ou para baixo.
+   Os clipes vão junto; tipo e comportamento não mudam; a trilha de vídeo fica sempre no topo. A ordem vai para o XML. */
+$('#tlheads').addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.target.closest('button,input')) return;
+  const row = e.target.closest('.h-a'); if (!row) return;
+  const tid = row.dataset.tkid, y0 = e.clientY; let started = false, line = null, to = null;
+  D = {
+    move(ev) {
+      if (!started) { if (Math.abs(ev.clientY - y0) < 5) return; started = true; row.classList.add('tkdrag'); line = document.createElement('div'); line.id = 'tkline'; $('#tlheads').appendChild(line); }
+      const rows = [...$('#tlheads').querySelectorAll('.h-a')]; to = rows.length;
+      for (let k = 0; k < rows.length; k++) { const r = rows[k].getBoundingClientRect(); if (ev.clientY < r.top + r.height / 2) { to = k; break; } }
+      const hr = $('#tlheads').getBoundingClientRect(), ref = rows[Math.min(to, rows.length - 1)].getBoundingClientRect();
+      line.style.top = ((to < rows.length ? ref.top : ref.bottom) - hr.top - 1) + 'px';
+    },
+    up(ev, cancel) {
+      if (line) line.remove(); row.classList.remove('tkdrag'); if (!started || cancel || to == null) return;
+      const from = S.tracks.findIndex(t => t.id === tid); let dest = to > from ? to - 1 : to;
+      if (from < 0 || dest === from) return;
+      pushUndo(); const [tr] = S.tracks.splice(from, 1); S.tracks.splice(dest, 0, tr); renderAll(); restartIfPlaying();
+    }
+  };
+});
 function toggleTrackMute(tid) {
   const tr = S.tracks.find(t => t.id === tid); if (!tr) return;
   pushUndo(); tr.mute = !tr.mute; renderAll(); restartIfPlaying();
@@ -5149,6 +5241,8 @@ function sceneCtx(e, sc) {
     { head: 'Transition in' },
     ...(idx === 0 ? [['cut', 'Cut'], ['fade', 'Fade from black']] : [['cut', 'Cut'], ['dissolve', 'Dissolve'], ['dip', 'Dip to black']]).map(([k, l]) => ({ label: l + ((tinOf(idx) ? (idx === 0 ? 'fade' : tinOf(idx).t) : 'cut') === k ? '  ✓' : ''), icon: 'film', act: () => setTin([sc], k) })),
     '-',
+    ...(view === 'timeline' ? [{ label: 'Split at playhead', icon: 'cut', kbd: 'C', disabled: !(playhead - startOf(sc) >= 1 / FPS && sc.dur - (playhead - startOf(sc)) >= 1 / FPS), act: () => splitSceneAt(playhead, sc) }] : []),
+    { label: 'Duplicate', icon: 'plus', kbd: 'Ctrl D', act: () => duplicateScenes([sc]) },
     { label: (() => { const n = clipsOfScenes(new Set([sc.id])).length; return n ? `Delete scene and its audio (${n})` : 'Delete scene'; })(), icon: 'close', kbd: 'Del', danger: true, act: () => { msel.clear(), sel = { type: 'scene', id: sc.id }; deleteSel(); } },
     ...(clipsOfScenes(new Set([sc.id])).length ? [{ label: 'Delete scene, keep its audio', icon: 'close', act: () => { msel.clear(), sel = { type: 'scene', id: sc.id }; deleteSel(true); } }] : []),
     { label: 'Remove image (keep the scene)', icon: 'close', kbd: '⇧Del', disabled: isBlank(v), act: () => { msel.clear(), sel = { type: 'scene', id: sc.id }; removeImageSel(); } }
@@ -5184,7 +5278,7 @@ document.addEventListener('contextmenu', e => {
   const card = e.target.closest('#board .card, #tl .blk');
   const mk = e.target.closest('#ruler .mkr'); if (mk) { e.preventDefault(); markerCtx(e, mk.dataset.mk); return; }
   const any = e.target.closest('#board .card, #tl .blk, #tl .aclip');
-  if (any && isSel(any.dataset.id) && multiSel()) { e.preventDefault(); const n = selScenes().length + selClips().length; openCtx(e.clientX, e.clientY, `${n} items selected`, [{ label: `Delete ${n} items`, icon: 'close', kbd: 'Del', danger: true, act: () => deleteSel() }, ...(selScenes().length ? [{ label: 'Remove image (keep the scenes)', icon: 'close', kbd: '⇧Del', act: removeImageSel }] : [])]); return; }
+  if (any && isSel(any.dataset.id) && multiSel()) { e.preventDefault(); const n = selScenes().length + selClips().length; openCtx(e.clientX, e.clientY, `${n} items selected`, [...(selScenes().length ? [{ label: `Duplicate ${selScenes().length} scene${selScenes().length > 1 ? 's' : ''}`, icon: 'plus', kbd: 'Ctrl D', act: () => duplicateScenes() }] : []), { label: `Delete ${n} items`, icon: 'close', kbd: 'Del', danger: true, act: () => deleteSel() }, ...(selScenes().length ? [{ label: 'Remove image (keep the scenes)', icon: 'close', kbd: '⇧Del', act: removeImageSel }] : [])]); return; }
   if (card) { const sc = findScene(card.dataset.id); if (sc) { e.preventDefault(); sceneCtx(e, sc); } return; }
   const ac = e.target.closest('#tl .aclip'); if (ac) { e.preventDefault(); clipCtx(e, ac.dataset.id); return; }
   const tl = e.target.closest('#tl .atrack'); const hd = e.target.closest('#tlheads .h-a');
@@ -5629,7 +5723,7 @@ class FastVid { // quadros em sequência; pedir um tempo para trás (ou muito à
 async function expScene(c, W, H, sc, start, t, el) { // um quadro de uma cena para o export (espera o vídeo buscar o quadro)
   const v = activeV(sc), m = M.get(v.media), tfNow = tfAt(v, clamp((t - start) / sc.dur, 0, 1));
   if (isBlank(v)) drawSlate(c, W, H, sc);
-  else if (m.kind === 'image') drawSource(c, W, H, isAnim(m) ? await animFrameAsync(m, Math.max(0, t - start), v.loop !== false) : m.img, m.w, m.h, fitOf(v), tfNow);
+  else if (m.kind === 'image') drawSource(c, W, H, isAnim(m) ? await animFrameAsync(m, Math.max(0, t - start) + (v.gin || 0), v.loop !== false) : m.img, m.w, m.h, fitOf(v), tfNow);
   else {
     const mt = clamp(v.in + (t - start), 0, Math.max(0, m.duration - 0.02));
     if (el._fv) { // caminho rápido (WebCodecs); um decodificador por player, trocado quando a mídia muda
@@ -5943,6 +6037,8 @@ function pasteTLC() {
   if (TLC.scenes.length) {
     let idx;
     if (view === 'timeline' || !sel) {
+      // v0.17.0: na Timeline, a cena colada entra exatamente na agulha; se a agulha está no meio de uma cena, ela é cortada (insert do Premiere)
+      const under = view === 'timeline' ? sceneUnder(playhead) : null; if (under) splitScene(under, playhead, false);
       const sp = sceneSpans(); idx = sp.length;
       for (let i = 0; i < sp.length; i++) { const p = sp[i]; if (playhead < p.e - 1e-6) { idx = playhead - p.s <= p.e - playhead ? i : i + 1; break; } }
       if (view !== 'timeline' && !sel) idx = S.scenes.length;
@@ -8430,7 +8526,8 @@ document.addEventListener('keydown', e => {
   else if (k === '[') cycleVersion(-1);
   else if (k === ']') cycleVersion(1);
   else if (k.toLowerCase() === 's' && view === 'timeline') setSlip(!slipMode);
-  else if (k.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey) splitAt(playhead, sel && sel.type === 'clip' ? sel.id : null);
+  else if (k.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey) cutAtPlayhead();
+  else if (k.toLowerCase() === 'd' && isMod(e) && !e.shiftKey && !e.altKey) { e.preventDefault(); if (selScenes().length) duplicateScenes(); else if (!playing) toast('Select a scene to duplicate.', 1400); }
   else if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'a') { e.preventDefault(); msel.clear(); S.scenes.forEach(x => msel.add(x.id)); if (view === 'timeline') S.tracks.forEach(t => t.clips.forEach(c => msel.add(c.id))); const f = [...msel][0]; sel = f ? { type: findScene(f) ? 'scene' : 'clip', id: f } : null; if (msel.size <= 1) msel.clear(); renderAll(); }
   else if (k === 'Escape') { if (BSEL.size) { BSEL.clear(); renderBin(); } if (multiSel() || sel) { clearSel(); renderAll(); } closeCtx(); closeMenus(); $('#impmenu').classList.remove('show'); $('#helpdlg').classList.remove('show'); if (REC) stopRec(true); closeVMenu(); if (slipMode) setSlip(false); $('#pdfxmodal').classList.remove('show'); if (PJ) $('#pjCancel').click(); if (SEQ) $('#seqCancel').click(); exm.classList.remove('show'); if (PI) closePDFReview(); if (PX) closePPTXReview(); }
 });
