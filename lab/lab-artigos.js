@@ -15,6 +15,44 @@ var LAB_DATA = { build: 12, salvo: "2026-11-21", editor: "0.5.0" };
 var ARTIGOS = [
 
   {
+    slug: "madboard",
+    titulo: "MadBoard",
+    tipo: "Software",
+    data: "2026-12-21",
+    ext: ".madb",
+    capa: "",
+    resumo: "A cork board for references. Paste anything, pin it, tie it together with string.",
+    corpo: `
+      <p>MadBoard is the board I wanted for the moment an idea clicks and everything starts connecting. Paste images, GIFs, videos, links, colors and text, pin them to the cork and tie them together with red string.</p>
+      <div class="baixar" data-cta="link"><a href="/lab/madboard" target="_blank" rel="noopener">Open MadBoard<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      <h3>What it does</h3>
+      <ul><li><strong>Ctrl+V anything</strong> — images, animated GIFs (it fetches the original file), videos, YouTube and Vimeo links, colors, text</li><li><strong>Pins, string, sticky notes</strong> and hand-drawn circles to mark what matters</li><li><strong>Lights</strong> — ceiling lamp, corner light, desk lamps or neutral</li><li><strong>Your files, on your computer</strong> — boards save as a single <code>.madb</code> file with all the media inside</li></ul>
+      <h3>How to use</h3>
+      <p>Runs in the browser, nothing to install. Drop files in, paste from anywhere, press <code>?</code> for the shortcuts.</p>
+    `
+  },
+
+  {
+    slug: "gravittas",
+    titulo: "Gravittas — 2D physics for After Effects",
+    tipo: "Plugin",
+    data: "2026-12-12",
+    ext: ".zxp",
+    capa: "",
+    resumo: "Free 2D physics for After Effects. Objects fall and collide, and the result becomes Position and Rotation keyframes.",
+    corpo: `
+      <p>Mark layers as <strong>Fall</strong> or <strong>Fixed</strong>, set gravity and wind, preview it live in the panel and bake the result into regular keyframes. One undo reverts everything.</p>
+      <h3>What it handles</h3>
+      <ul><li>Text layers collide using the real letter outlines</li><li>Images with transparency, precomps and masked layers collide using their visible shape</li><li>Animated Fixed layers push falling objects</li><li>Materials (Metal, Paper, Plastic), staggered starts and “start on hit”</li></ul>
+      <h3>Install</h3>
+      <ol><li>Close After Effects.</li><li>Open the <code>.zxp</code> with a ZXP installer, such as the free <a href="https://aescripts.com/learn/zxp-installer/" target="_blank" rel="noopener">ZXP/UXP Installer</a> by aescripts.</li><li>In After Effects: <em>Window → Extensions → Gravittas</em>.</li></ol>
+      <h3>Good to know</h3>
+      <ul><li>Physics is 2D (X/Y); on 3D layers Z is kept.</li><li>Free to use, including in paid work. Selling, modifying or redistributing it is not allowed.</li><li>Physics by Planck.js (MIT).</li></ul>
+      <div class="baixar" data-cta="download"><a href="https://github.com/aviladotmov/downloads-site/raw/main/plugins/gravittas_v0.18.0_b028.zxp" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .zxp</a><span>After Effects 2026+ • v0.18.0 • 116 KB • free</span></div>
+    `
+  },
+
+  {
     slug: "scale-composition",
     titulo: "Scale Composition — now with layer styles",
     tipo: "Script",
