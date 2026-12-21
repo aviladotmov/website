@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.13.1 · build 024 · 2026-12-21
+  v0.13.2 · build 025 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.13.1', build: 24, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.13.2', build: 25, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -427,6 +427,19 @@ kbd,.tip kbd{font:600 11px/1 var(--ui);color:#1d1914;background:#d3c7a3;border:0
 #wboard .plate b{font:700 12px var(--ui,var(--sans));letter-spacing:.32em;padding-left:.32em;color:#4a3713;text-shadow:0 1px 0 rgba(255,232,170,.55)}
 #wboard .plate i{width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ead29a,#7a5d28 70%);box-shadow:0 0 0 .5px rgba(0,0,0,.5);position:relative}
 #wboard .plate i::after{content:'';position:absolute;left:1px;right:1px;top:2.5px;height:1px;background:rgba(40,28,8,.7);transform:rotate(35deg)}
+
+/* seletor de luz: tecla na barra + quatro opções acima (substitui o knob sobre o quadro) */
+#tools button#bLight .pic{width:26px;height:17px;color:#d8cdb0}
+#tools button#bLight.open{filter:brightness(1.15)}
+#lightsw{position:fixed;transform:translate(-50%,-100%);height:auto;padding:6px;gap:6px;display:none;z-index:30}
+#lightsw.show{display:flex}
+#lightsw button.opt{width:72px;height:62px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:5px;font:600 11.5px/1 var(--ui);letter-spacing:.03em;color:#b7ab8e;background:linear-gradient(180deg,#3a352f,#24201c);box-shadow:0 1px 0 rgba(255,240,210,.08) inset,0 2px 0 #0b0a09,0 3px 6px rgba(0,0,0,.5)}
+#lightsw button.opt .pic{display:block;width:30px;height:19px;color:#8d8269}
+#lightsw button.opt:hover{color:var(--text);background:linear-gradient(180deg,#48423a,#2b2622)}
+#lightsw button.opt:hover .pic{color:#cfc3a0}
+#lightsw button.opt.on{color:#ffb878}
+#lightsw button.opt.on .pic{color:var(--lit)}
+#lightsw button.opt:focus-visible{outline:2px solid #f1e8cf;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -474,6 +487,8 @@ kbd,.tip kbd{font:600 11px/1 var(--ui);color:#1d1914;background:#d3c7a3;border:0
   <span class="sep"></span>
   <button id="bAdd" data-tip="Add files" data-k="Ctrl O"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 10.5l2-2.5 1.5 1.5 1-1 1 2"/><circle cx="6" cy="6" r=".8" fill="currentColor"/></svg></button>
   <button id="bTidy" data-tip="Tidy up selection" data-k="Ctrl Alt T"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg></button>
+  <span class="sep"></span>
+  <button id="bLight" data-tip="Light" data-k="L" aria-haspopup="true" aria-expanded="false"></button>
 </div>
 
 <div id="lightsw"></div>
@@ -504,7 +519,7 @@ kbd,.tip kbd{font:600 11px/1 var(--ui);color:#1d1914;background:#d3c7a3;border:0
     <div class="hacts">
       <button class="hbtn primary" id="hCont"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l7 5-7 5z"/></svg><span><b>Continue</b><small></small></span></button>
       <button class="hbtn" id="hNew"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg><span><b>New board</b><small>An empty cork board</small></span></button>
-      <button class="hbtn" id="hOpen"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 12.8V3.6a.8.8 0 0 1 .8-.8h3.6l1.4 1.8h5.4a.8.8 0 0 1 .8.8V6.5"/><path d="M1.8 12.8l2-5.4a.8.8 0 0 1 .7-.5h9.2a.6.6 0 0 1 .6.8l-1.8 5.1H1.8z"/></svg><span><b>Open board…</b><small>.madb or .board</small></span></button>
+      <button class="hbtn" id="hOpen"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 12.8V3.6a.8.8 0 0 1 .8-.8h3.6l1.4 1.8h5.4a.8.8 0 0 1 .8.8V6.5"/><path d="M1.8 12.8l2-5.4a.8.8 0 0 1 .7-.5h9.2a.6.6 0 0 1 .6.8l-1.8 5.1H1.8z"/></svg><span><b>Open board…</b><small>A .madb file</small></span></button>
       <button class="hbtn" id="hExample"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="2.6"/><path d="M8 8.6V14"/></svg><span><b>Open the example</b><small>A case, one thread from solved</small></span></button>
       <button class="hhelp" id="hHelp">How it works →</button>
     </div>
@@ -516,7 +531,7 @@ kbd,.tip kbd{font:600 11px/1 var(--ui);color:#1d1914;background:#d3c7a3;border:0
 
 <div class="scrim" id="help"><div class="dlg">
   <h3>MadBoard</h3>
-  <p class="note">A board is one <b>.madb</b> file on your computer (older <b>.board</b> files open too). Everything you paste or drop is stored inside it, so you can move or send the file and nothing goes missing. Your last board also stays here in the browser between sessions; <b>Ctrl S</b> writes it to the file.</p>
+  <p class="note">A board is one <b>.madb</b> file on your computer. Everything you paste or drop is stored inside it, so you can move or send the file and nothing goes missing. Your last board also stays here in the browser between sessions; <b>Ctrl S</b> writes it to the file.</p>
   <div class="cols">
     <div>
       <h4>Add</h4>
@@ -616,6 +631,7 @@ function uiFitName(input) {
 function uiKeys() {
   document.querySelector('#mark').classList.add('key');
   document.querySelectorAll('#tools button').forEach(b => {
+    if (b.id === 'bLight') { b.classList.add('key', 'dk'); return; }
     b.innerHTML = uiIcon(b.dataset.tool || (b.id === 'bAdd' ? 'add' : 'tidy'));
     b.classList.add('key'); if (!b.dataset.tool) b.classList.add('dk');
   });
@@ -633,7 +649,7 @@ const $ = s => document.querySelector(s);
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const PROJ_EXT = '.madb', OLD_EXTS = ['.board']; // .board = versões até a 0.3
+const PROJ_EXT = '.madb', OLD_EXTS = []; // o .board antigo (até a 0.3) tem o mesmo formato: renomeado para .madb, abre
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 let inFrame; try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
 const fileOK = 'showSaveFilePicker' in window && 'showOpenFilePicker' in window && !inFrame;
@@ -643,7 +659,7 @@ $('#ver2').textContent = `${APP.name} v${APP.version} · b${String(APP.build).pa
 
 /* ---------------- estado ----------------
    S.items: lista em ordem de empilhamento. Tipos: img, vid, text, link, color, sec (seção).
-   M: mídias da sessão (id -> { file, url, w, h, anim }) — o arquivo original fica guardado para salvar no .board. */
+   M: mídias da sessão (id -> { file, url, w, h, anim }) — o arquivo original fica guardado para salvar no .madb. */
 const BOARD0 = { x: -1300, y: -800, w: 2600, h: 1600 }; // tamanho inicial do quadro (área de cortiça)
 const blankBoard = () => ({ pid: uid(), name: 'Untitled', items: [], links: [], board: { ...BOARD0 }, light: 'top', view: { x: innerWidth / 2, y: innerHeight / 2, z: 1 } });
 let S = blankBoard();
@@ -1014,18 +1030,34 @@ function shadeFrame() {
   const dx = -(L.x - cx) / d * k, dy = -(L.y - cy) / d * k;
   $('#wboard .cork').style.boxShadow = `inset 0 0 0 1px rgba(0,0,0,.55),inset ${dx.toFixed(1)}px ${dy.toFixed(1)}px 22px rgba(0,0,0,.6),inset ${(dx * .3).toFixed(1)}px ${(dy * .3).toFixed(1)}px 6px rgba(0,0,0,.35)`;
 }
-function placeLightSw() { // fica logo acima da luminária (ou do meio da moldura de cima, sem luminária)
-  const sw = $('#lightsw'), B = S.board; if (!B || !sw) return;
-  const Lm = S.light || 'top', W = B.w + FRAME * 2, H = B.h + FRAME * 2, s = clamp(Math.sqrt(W * H) / 1700, .75, 2.6);
-  let wx = B.x + B.w / 2, wy = B.y - FRAME;
-  if (Lm === 'top') wy -= 22 * s * .35 + 36;
-  const z = S.view.z, x = wx * z + S.view.x, y = wy * z + S.view.y - 10;
-  sw.style.left = x + 'px'; sw.style.top = Math.max(y, 62) + 'px';
-  sw.classList.toggle('off', B.w * z < 360 || x < 0 || x > innerWidth || y > innerHeight - 80);
-  if (sw._l !== Lm) { sw._l = Lm; uiLightDial(sw, LIGHTS, Lm); }
+/* luz: uma tecla na barra de baixo com o desenho do facho atual; clicar abre as quatro opções logo acima.
+   Passar o mouse numa opção mostra a luz antes de escolher; sair sem escolher volta a anterior. */
+function placeLightSw() {
+  const Lm = S.light || 'top', b = $('#bLight'); if (!b) return;
+  if (b._l !== Lm) { b._l = Lm; b.innerHTML = uiLightPic(Lm); b.dataset.tip = 'Light: ' + LIGHTS.find(l => l.v === Lm).label; }
 }
+let lightPrev = null; // luz real enquanto uma opção é pré-visualizada
+function lightPop(open) {
+  const sw = $('#lightsw'), b = $('#bLight');
+  if (open === undefined) open = !sw.classList.contains('show');
+  if (!open) { if (lightPrev) { S.light = lightPrev; lightPrev = null; renderFix(); } sw.classList.remove('show'); b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); return; }
+  const cur = S.light || 'top';
+  sw.innerHTML = LIGHTS.map(l => `<button class="opt${l.v === cur ? ' on' : ''}" data-l="${l.v}" title="Light: ${l.label}">${uiLightPic(l.v)}<span>${l.label}</span></button>`).join('');
+  const r = b.getBoundingClientRect();
+  sw.style.left = (r.left + r.width / 2) + 'px'; sw.style.top = (r.top - 10) + 'px';
+  sw.classList.add('show'); b.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+}
+$('#bLight').addEventListener('click', e => { e.stopPropagation(); lightPop(); });
 $('#lightsw').addEventListener('pointerdown', e => e.stopPropagation());
-$('#lightsw').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLight(b.dataset.l); });
+$('#lightsw').addEventListener('pointerover', e => { // pré-visualização
+  const o = e.target.closest('.opt'); if (!o) return;
+  if (!lightPrev) lightPrev = S.light || 'top';
+  if ((S.light || 'top') !== o.dataset.l) { S.light = o.dataset.l; renderFix(); }
+});
+$('#lightsw').addEventListener('pointerleave', () => { if (lightPrev) { S.light = lightPrev; lightPrev = null; renderFix(); } });
+$('#lightsw').addEventListener('click', e => { const o = e.target.closest('.opt'); if (!o) return; if (lightPrev) { S.light = lightPrev; lightPrev = null; } lightPop(false); setLight(o.dataset.l); });
+document.addEventListener('pointerdown', e => { if ($('#lightsw').classList.contains('show') && !e.target.closest('#lightsw,#bLight')) lightPop(false); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#lightsw').classList.contains('show')) { lightPop(false); e.stopPropagation(); } }, true);
 function setLight(v) { if ((S.light || 'top') === v) return; S.light = v; renderFix(); setDirty(true); toast('Light: ' + LIGHTS.find(l => l.v === v).label); }
 function fitBoard() { ensureBoard(); const B = S.board; fitTo([{ x: B.x - FRAME, y: B.y - FRAME, w: B.w + FRAME * 2, h: B.h + FRAME * 2 }], 1); }
 
@@ -1040,7 +1072,7 @@ function ytId(u) {
   } catch (e) { } return null;
 }
 /* ---------------- container de mídia: links de vídeo viram um item que parece uma foto colada ----------------
-   A miniatura é baixada e guardada dentro do .board (quando o site deixa); senão fica só o endereço dela.
+   A miniatura é baixada e guardada dentro do .madb (quando o site deixa); senão fica só o endereço dela.
    "Play here" troca a miniatura pelo player do site, no mesmo lugar. */
 const PLAYING = new Set(); // itens tocando agora (não vai para o arquivo)
 const PROVIDERS = [
@@ -2157,7 +2189,7 @@ async function confirmDiscard() {
   return r === 'no';
 }
 
-/* ---------------- arquivo .board ----------------
+/* ---------------- arquivo .madb ----------------
    Por dentro é um zip sem compressão (como no .animov): board.json + media/<id>.<ext>.
    Tudo o que está no board vai junto no arquivo — dá para mover ou mandar sem perder nada. */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -2249,7 +2281,7 @@ async function openBoardFile(f, handle) {
   } finally { busyT.remove(); }
   S = { pid: doc.pid || uid(), name: doc.name || f.name.replace(/\.[^.]+$/, ''), items: doc.items || [], links: doc.links || [], board: doc.board || null, light: doc.light || 'top', lamps: doc.lamps || null, view: doc.view || { x: innerWidth / 2, y: innerHeight / 2, z: 1 } };
   if (handle) S.name = f.name.replace(/\.[^.]+$/, '') || S.name;
-  fileHandle = handle && new RegExp('\\' + PROJ_EXT + '$', 'i').test(f.name) ? handle : null; // .board antigo: o Ctrl+S grava um .madb novo undoS = []; redoS = []; sel.clear();
+  fileHandle = handle && new RegExp('\\' + PROJ_EXT + '$', 'i').test(f.name) ? handle : null; // outro nome: o Ctrl+S grava um .madb novo undoS = []; redoS = []; sel.clear();
   ensureBoard(); bname.value = S.name; fitName(); render(); fitBoard(); setDirty(false); saveSession();
   const miss = S.items.filter(i => i.m && !M.has(i.m)).length;
   toast(miss ? `Opened. ${miss} item${miss > 1 ? 's are' : ' is'} missing media.` : 'Board opened.', 1800);
