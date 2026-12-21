@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.11.1 · build 020 · 2026-12-21
+  v0.11.2 · build 021 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.11.1', build: 20, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.11.2', build: 21, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -235,7 +235,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 .menu .mt{font:500 12px/1.35 var(--sans);color:var(--dim);padding:8px 10px 6px;max-width:260px}
 .menu .mh{font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim2);padding:8px 10px 6px}
 
-#toasts{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:70;pointer-events:none}
+#toasts{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:100;pointer-events:none}
 .toast{background:var(--text);color:#111;padding:8px 12px;border-radius:8px;font:500 12px/1.35 var(--sans);max-width:460px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:auto;display:flex;gap:12px;align-items:center}
 .toast button{font-weight:600;text-decoration:underline;text-underline-offset:2px;color:#111}
 
@@ -244,7 +244,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #drop.show{display:flex}
 
 /* tela inicial (como a do Animov): marca, chamada, recentes; ações e novidades na lateral */
-#home{position:fixed;inset:0;z-index:90;background:rgba(8,8,9,.74);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px}
+#home{position:fixed;inset:0;z-index:78;background:rgba(8,8,9,.74);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px}
 #home.show{display:flex}
 #home .hwrap{position:relative;width:min(1060px,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:1fr 300px;background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
 #home .hclose{position:absolute;right:10px;top:8px;width:32px;height:32px;border-radius:8px;color:var(--dim);font-size:20px;line-height:1;z-index:2}
