@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.7.1 · build 014 · 2026-12-21
+  v0.8.0 · build 015 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.7.1', build: 14, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.8.0', build: 15, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -61,6 +61,15 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #wlight[data-l=desk] .glow{background:radial-gradient(ellipse 42% 58% at 8% 12%,rgba(255,214,150,1),rgba(255,200,130,.35) 50%,rgba(255,200,130,0) 85%),radial-gradient(ellipse 42% 58% at 92% 50%,rgba(255,214,150,1),rgba(255,200,130,.35) 50%,rgba(255,200,130,0) 85%)}
 #wlight[data-l=desk] .hot{background:radial-gradient(ellipse 16% 18% at 4% 8%,rgba(255,214,150,.45),rgba(255,214,150,0) 100%),radial-gradient(ellipse 16% 18% at 96% 50%,rgba(255,214,150,.45),rgba(255,214,150,0) 100%)}
 #wlight[data-l=flat] .bd{opacity:0}
+#wlight[data-l=desk] .glow,#wlight[data-l=desk] .hot,#wlight[data-l=desk] .dark{opacity:0}
+#wlight[data-l=desk] .vig{background:radial-gradient(ellipse 62% 66% at 50% 46%,rgba(0,0,0,.22) 0,rgba(0,0,0,.36) 38%,rgba(0,0,0,.6) 74%,rgba(0,0,0,.78) 100%)}
+#wlight .beams{position:absolute;overflow:hidden;pointer-events:none}
+#wlight .beams i{position:absolute;transform-origin:50% 50%}
+#wlight .beams .bg{mix-blend-mode:soft-light}
+#wlight .beams .bh{mix-blend-mode:screen}
+#wfix .lamps [data-part]{pointer-events:auto;cursor:grab}
+#wfix .lamps [data-part=aim]{cursor:crosshair}
+#stage.lampdrag,#stage.lampdrag *{cursor:grabbing!important}
 #wboard .cork::after{display:block!important;content:'';position:absolute;inset:0;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse 75% 75% at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.22) 100%)}
 #wboard[data-l=flat] .cork::after{opacity:1}
 /* modos de luz: top (luminária de teto), corner (luz de canto, corte marcado), desk (duas luminárias articuladas), flat (neutra) */
@@ -269,7 +278,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
     <svg id="wstr"></svg>
     <svg width="0" height="0" style="position:absolute"><defs><pattern id="ptex" patternUnits="userSpaceOnUse" width="90" height="90"><image id="ptexi" width="90" height="90" preserveAspectRatio="none"/></pattern><radialGradient id="phl" cx=".36" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".18" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient><linearGradient id="pndl" x1="0" x2="1"><stop offset="0" stop-color="#6d7075"/><stop offset=".45" stop-color="#e8eaee"/><stop offset="1" stop-color="#55585d"/></linearGradient><filter id="nblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="nband" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset=".14" stop-color="#000" stop-opacity=".035"/><stop offset=".17" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".04"/></linearGradient><linearGradient id="pg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient></defs></svg>
     <div id="wpin"></div>
-    <div id="wlight"><div class="bd vig"></div><div class="bd dark"></div><div class="bd glow"></div><div class="bd hot"></div></div>
+    <div id="wlight"><div class="bd vig"></div><div class="bd dark"></div><div class="bd glow"></div><div class="bd hot"></div><div class="beams"></div></div>
     <div id="wfix"></div>
     <div id="wui"><div id="selbox"><i class="hd" data-h="nw"></i><i class="hd" data-h="ne"></i><i class="hd" data-h="sw"></i><i class="hd" data-h="se"></i><span class="dim"></span></div></div>
   </div>
@@ -408,9 +417,9 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const stage = $('#stage'), world = $('#world'), wsec = $('#wsec'), witems = $('#witems'), selbox = $('#selbox');
 const byId = id => S.items.find(i => i.id === id);
 
-function snap() { return JSON.stringify({ items: S.items, links: S.links, name: S.name, board: S.board }); }
+function snap() { return JSON.stringify({ items: S.items, links: S.links, name: S.name, board: S.board, lamps: S.lamps || null }); }
 function pushUndo() { undoS.push(snap()); if (undoS.length > 150) undoS.shift(); redoS.length = 0; setDirty(true); }
-function restore(s) { const o = JSON.parse(s); S.items = o.items; S.links = o.links || []; if (o.board) S.board = o.board; S.name = o.name; if (selLink && !S.links.some(l => l.id === selLink)) selLink = null; sel = new Set([...sel].filter(byId)); $('#bname').value = S.name; render(); setDirty(true); }
+function restore(s) { const o = JSON.parse(s); S.items = o.items; S.links = o.links || []; if (o.board) S.board = o.board; S.lamps = o.lamps || null; S.name = o.name; if (selLink && !S.links.some(l => l.id === selLink)) selLink = null; sel = new Set([...sel].filter(byId)); $('#bname').value = S.name; render(); setDirty(true); }
 function undo() { if (!undoS.length) return; redoS.push(snap()); restore(undoS.pop()); }
 function redo() { if (!redoS.length) return; undoS.push(snap()); restore(redoS.pop()); }
 function setDirty(v) { dirty = v; renderState(); if (v) scheduleSession(); }
@@ -560,32 +569,66 @@ function renderBoard() {
   renderFix();
 }
 const LIGHTS = [{ v: 'top', label: 'Ceiling' }, { v: 'corner', label: 'Corner' }, { v: 'desk', label: 'Lamps' }, { v: 'flat', label: 'Neutral' }];
-// luminária articulada em caixa 420x700; abertura da cúpula em (400,185)
-const DESK_LAMP = `<svg viewBox="0 0 420 700" width="100%" height="100%" style="left:0;top:0"><defs>
-<linearGradient id="lm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a4844"/><stop offset=".45" stop-color="#1e1d1b"/><stop offset="1" stop-color="#0a0a09"/></linearGradient>
-<radialGradient id="lb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffdf2"/><stop offset=".55" stop-color="#ffe7b8"/><stop offset="1" stop-color="#ffcf86" stop-opacity="0"/></radialGradient>
-<filter id="lgl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="14"/></filter></defs>
-<rect x="72" y="606" width="48" height="92" rx="8" fill="#000" opacity=".55" filter="url(#lgl)" transform="translate(6,10)"/>
-<rect x="68" y="604" width="48" height="92" rx="8" fill="url(#lm)" stroke="#4a4844" stroke-width="1.5"/>
-<circle cx="92" cy="620" r="3.5" fill="#5b5852"/><circle cx="92" cy="682" r="3.5" fill="#5b5852"/>
-<path d="M92,652 L74,392 L258,122" fill="none" stroke="#151514" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M104,640 L88,400 L266,140" fill="none" stroke="#2c2b29" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M98,600 L84,440 M140,330 L220,210" stroke="#3a3936" stroke-width="2" stroke-dasharray="3 4"/>
-<circle cx="74" cy="392" r="15" fill="#1e1d1b" stroke="#4a4844" stroke-width="2"/><circle cx="92" cy="652" r="11" fill="#1e1d1b"/>
-<g transform="translate(262,112) rotate(30)">
-<path d="M-26,-26 Q-40,0 -26,26 L6,30 L150,92 Q172,0 150,-92 L6,-30Z" fill="url(#lm)"/>
-<path d="M-26,-26 Q-40,0 -26,26" fill="none" stroke="#5b5852" stroke-width="2"/>
-<path d="M18,-34 L150,-92" stroke="#8a857c" stroke-width="2.5" opacity=".55"/>
-<circle cx="-8" cy="0" r="16" fill="#151514" stroke="#4a4844" stroke-width="2"/>
-<ellipse cx="190" cy="0" rx="120" ry="150" fill="url(#lb)" opacity=".55" filter="url(#lgl)"/>
-<ellipse cx="152" cy="0" rx="18" ry="90" fill="#ffe9bd"/>
-<ellipse cx="150" cy="0" rx="12" ry="70" fill="#fffef6"/>
-</g></svg>`;
-function lampList() {
+/* ---------------- luminárias articuladas (modo Lamps) ----------------
+   Cada luminária: base presa na parede (mx,my), pivô da cabeça (hx,hy), direção a (rad), intensidade i, escala s.
+   O braço tem dois segmentos (LA) e o cotovelo sai por cinemática inversa, para fora do quadro.
+   Arrastar a cúpula move a cabeça; arrastar a boca (a luz) aponta; arrastar a base move a luminária inteira.
+   Fica em S.lamps (salvo no .madb, entra no desfazer). Enquanto ninguém mexe, S.lamps = null e elas acompanham o quadro. */
+const LA = 330, LOPEN = 152;
+function lampDefaults() {
   const B = S.board, F = FRAME, ox = B.x - F, oy = B.y - F, W = B.w + F * 2, H = B.h + F * 2, s = clamp(Math.sqrt(W * H) / 1700, .75, 2.6);
-  return [{ x: ox + 46 * s, y: oy + 70 * s, i: 1 }, { x: ox + W - 46 * s, y: oy + H * .5, i: 1 }];
+  const mk = (opx, opy, deg) => { const a = deg * Math.PI / 180, hx = opx - Math.cos(a) * LOPEN * s, hy = opy - Math.sin(a) * LOPEN * s, side = Math.cos(a) > 0 ? -1 : 1; return { mx: hx + side * 170 * s, my: hy + 538 * s, hx, hy, a, i: 1, s }; };
+  return [mk(ox + 38 * s, oy + 72 * s, 30), mk(ox + W - 38 * s, oy + H * .5, 150)];
 }
-function lampOpening(l) { return { x: l.x, y: l.y }; }
+function lampList() { return S.lamps && S.lamps.length ? S.lamps : lampDefaults(); }
+function lampOpening(l) { return { x: l.hx + Math.cos(l.a) * LOPEN * l.s, y: l.hy + Math.sin(l.a) * LOPEN * l.s }; }
+function lampElbow(l) {
+  const L = LA * l.s, dx = l.hx - l.mx, dy = l.hy - l.my, d = Math.min(Math.hypot(dx, dy), L * 2 - 1) || 1, h = Math.sqrt(Math.max(L * L - d * d / 4, 0));
+  const mx = l.mx + dx / 2, my = l.my + dy / 2, nx = -dy / d, ny = dx / d, B = S.board, cx = B.x + B.w / 2;
+  const e1 = { x: mx + nx * h, y: my + ny * h }, e2 = { x: mx - nx * h, y: my - ny * h };
+  return Math.abs(e1.x - cx) > Math.abs(e2.x - cx) ? e1 : e2; // cotovelo para fora do quadro
+}
+const LAMP_DEFS = `<defs><linearGradient id="lm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a4844"/><stop offset=".45" stop-color="#1e1d1b"/><stop offset="1" stop-color="#0a0a09"/></linearGradient>
+<radialGradient id="lb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffdf2"/><stop offset=".55" stop-color="#ffe7b8"/><stop offset="1" stop-color="#ffcf86" stop-opacity="0"/></radialGradient>
+<filter id="lgl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="14"/></filter></defs>`;
+function lampSVG(l, n) {
+  const s = l.s, e = lampElbow(l), f = v => Math.round(v * 10) / 10, deg = l.a * 180 / Math.PI, gl = clamp(.35 + .35 * l.i, .3, .95);
+  const arm = `M${f(l.mx)},${f(l.my)} L${f(e.x)},${f(e.y)} L${f(l.hx)},${f(l.hy)}`;
+  return `<g class="lamp" data-lamp="${n}">
+<g transform="translate(${f(l.mx)},${f(l.my)}) scale(${s})" data-lamp="${n}" data-part="mount"><rect x="-20" y="-36" width="48" height="92" rx="8" fill="#000" opacity=".55" filter="url(#lgl)"/><rect x="-24" y="-46" width="48" height="92" rx="8" fill="url(#lm)" stroke="#4a4844" stroke-width="1.5"/><circle cx="0" cy="-30" r="3.5" fill="#5b5852"/><circle cx="0" cy="30" r="3.5" fill="#5b5852"/></g>
+<path d="${arm}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="${f(13 * s)}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${f(10 * s)},${f(16 * s)})" filter="url(#lgl)"/>
+<path d="${arm}" fill="none" stroke="#151514" stroke-width="${f(13 * s)}" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="${arm}" fill="none" stroke="#3a3936" stroke-width="${f(3 * s)}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${f(-3 * s)},${f(-3 * s)})"/>
+<circle cx="${f(e.x)}" cy="${f(e.y)}" r="${f(15 * s)}" fill="#1e1d1b" stroke="#4a4844" stroke-width="${f(2 * s)}"/><circle cx="${f(l.mx)}" cy="${f(l.my)}" r="${f(11 * s)}" fill="#1e1d1b"/>
+<g transform="translate(${f(l.hx)},${f(l.hy)}) rotate(${f(deg)}) scale(${s})">
+<g data-lamp="${n}" data-part="head"><path d="M-26,-26 Q-40,0 -26,26 L6,30 L150,92 Q172,0 150,-92 L6,-30Z" fill="url(#lm)"/>
+<path d="M-26,-26 Q-40,0 -26,26" fill="none" stroke="#5b5852" stroke-width="2"/>
+<path d="M18,${Math.cos(l.a) > 0 ? -34 : 34} L150,${Math.cos(l.a) > 0 ? -92 : 92}" stroke="#8a857c" stroke-width="2.5" opacity=".55"/>
+<circle cx="-8" cy="0" r="16" fill="#151514" stroke="#4a4844" stroke-width="2"/></g>
+<ellipse cx="190" cy="0" rx="120" ry="150" fill="url(#lb)" opacity="${gl.toFixed(2)}" filter="url(#lgl)" style="pointer-events:none"/>
+<ellipse cx="152" cy="0" rx="18" ry="90" fill="#ffe9bd"/><ellipse cx="150" cy="0" rx="12" ry="70" fill="#fffef6" opacity="${clamp(.55 + .3 * l.i, .5, 1).toFixed(2)}"/>
+<ellipse cx="156" cy="0" rx="34" ry="100" fill="transparent" data-lamp="${n}" data-part="aim"/>
+</g></g>`;
+}
+function renderLamps() { // desenha as luminárias e os fachos (rápido: usado também durante o arraste)
+  const fx = $('#wfix'), bm = $('#wlight .beams'), B = S.board; if (!B) return;
+  if ((S.light || 'top') !== 'desk') { bm.innerHTML = ''; return; }
+  const ls = lampList();
+  let svg = fx.querySelector('svg.lamps'); if (!svg) { fx.innerHTML = '<svg class="lamps" width="1" height="1" style="left:0;top:0;overflow:visible"></svg>'; svg = fx.firstChild; }
+  svg.innerHTML = LAMP_DEFS + ls.map(lampSVG).join('');
+  Object.assign(bm.style, { left: B.x + 'px', top: B.y + 'px', width: B.w + 'px', height: B.h + 'px' });
+  const D = Math.hypot(B.w, B.h);
+  let h = '';
+  ls.forEach(l => {
+    const o = lampOpening(l), R = D * (.42 + .3 * l.i), w = R * 1.25, ht = R * .95, cx = o.x - B.x + Math.cos(l.a) * w * .32, cy = o.y - B.y + Math.sin(l.a) * w * .32, deg = l.a * 180 / Math.PI;
+    const st = `left:${cx - w / 2}px;top:${cy - ht / 2}px;width:${w}px;height:${ht}px;transform:rotate(${deg}deg)`;
+    const k = clamp(l.i, .1, 1.8);
+    h += `<i class="bg" style="${st};background:radial-gradient(ellipse 50% 50% at 18% 50%,rgba(255,214,150,${Math.min(1, .75 * k).toFixed(2)}) 0,rgba(255,200,130,${(.38 * k).toFixed(2)}) 40%,rgba(255,200,130,${(.12 * k).toFixed(2)}) 70%,rgba(255,200,130,0) 100%)"></i>`;
+    h += `<i class="bh" style="${st};background:radial-gradient(ellipse 30% 34% at 18% 50%,rgba(255,214,150,${(.42 * k).toFixed(2)}),rgba(255,214,150,0) 100%),radial-gradient(ellipse 48% 46% at 30% 50%,rgba(255,200,140,${(.13 * k).toFixed(2)}),rgba(255,200,140,0) 100%)"></i>`;
+  });
+  bm.innerHTML = h;
+  shadeFrame();
+}
 function renderFix() {
   const B = S.board, fx = $('#wfix'), Lm = S.light || 'top';
   $('#wlight').dataset.l = Lm; $('#wboard').dataset.l = Lm; placeLightSw();
@@ -597,14 +640,10 @@ function renderFix() {
   const want = Lm === 'top' ? 'top' : Lm === 'desk' ? 'desk' : '';
   if (fx.dataset.m !== want) {
     fx.dataset.m = want;
-    fx.innerHTML = want === 'top' ? '<div class="tube"><i style="left:12%"></i><i style="right:12%"></i></div>' : want === 'desk' ? `<div class="dl">${DESK_LAMP}</div><div class="dl">${DESK_LAMP}</div>` : '';
+    fx.innerHTML = want === 'top' ? '<div class="tube"><i style="left:12%"></i><i style="right:12%"></i></div>' : '';
   }
+  renderLamps();
   if (want === 'top') { const bw = Math.min(W * .5, 1200 * s), bh = 22 * s; box(fx.firstChild, ox + W / 2 - bw / 2, oy - bh * .35, bw, bh); }
-  if (want === 'desk') {
-    const lw = 420 * s, lh = 700 * s, [a, b] = fx.children;
-    box(a, ox + 46 * s - 400 * s, oy + 70 * s - 185 * s, lw, lh);
-    box(b, ox + W - 46 * s - (420 - 400) * s, oy + H * .5 - 185 * s, lw, lh, 'scaleX(-1)');
-  }
 }
 // fontes de luz pontuais (mundo) para o relevo da moldura e a sombra da moldura na cortiça
 function lightSources() {
@@ -1245,6 +1284,11 @@ stage.addEventListener('pointerdown', e => {
   if (e.button === 1 || (e.button === 0 && (spaceDown || tool === 'hand'))) {
     e.preventDefault(); act = { k: 'pan', sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y }; stage.classList.add('panning'); stage.setPointerCapture(e.pointerId); return;
   }
+  const lp = e.button === 0 && e.target.closest && e.target.closest('[data-part]');
+  if (lp && (S.light || 'top') === 'desk') {
+    e.preventDefault(); const n = +lp.dataset.lamp; if (!S.lamps) S.lamps = lampDefaults();
+    act = { k: 'lamp', n, part: lp.dataset.part, p0: p, o: { ...S.lamps[n] }, moved: false }; stage.classList.add('lampdrag'); stage.setPointerCapture(e.pointerId); return;
+  }
   const lk = e.target.closest && e.target.closest('[data-lk]');
   if (lk && tool !== 'string') { selLink = lk.dataset.lk; sel.clear(); render(); return; }
   if (selLink) { selLink = null; render(); }
@@ -1288,6 +1332,14 @@ stage.addEventListener('pointermove', e => {
   mouse = { x: e.clientX, y: e.clientY, in: true };
   if (!act) { hover(e); boardCursor(e); return; }
   const p = toWorld(e.clientX, e.clientY);
+  if (act.k === 'lamp') {
+    if (!act.moved) { act.moved = true; const cur = S.lamps; S.lamps = JSON.parse(JSON.stringify(cur)); S.lamps[act.n] = { ...act.o }; pushUndo(); S.lamps = cur; }
+    const l = S.lamps[act.n], o = act.o, dx = p.x - act.p0.x, dy = p.y - act.p0.y;
+    if (act.part === 'mount') { l.mx = o.mx + dx; l.my = o.my + dy; l.hx = o.hx + dx; l.hy = o.hy + dy; }
+    else if (act.part === 'head') { let hx = o.hx + dx, hy = o.hy + dy; const rx = hx - l.mx, ry = hy - l.my, d = Math.hypot(rx, ry), mx = LA * 2 * l.s - 2; if (d > mx) { hx = l.mx + rx / d * mx; hy = l.my + ry / d * mx; } l.hx = hx; l.hy = hy; }
+    else l.a = Math.atan2(p.y - l.hy, p.x - l.hx);
+    renderLamps(); return;
+  }
   if (act.k === 'board') {
     if (!act.moved) { act.moved = true; pushUndo(); boardDragging(true); }
     const o = act.o, h = act.h, b = bboxOf(S.items), P = EDGE_PAD;
@@ -1363,6 +1415,7 @@ stage.addEventListener('pointerup', e => {
   if (!act) return;
   const a = act; act = null;
   if (a.k === 'board') { boardDragging(false); stage.style.cursor = ''; return; }
+  if (a.k === 'lamp') { stage.classList.remove('lampdrag'); if (a.moved) { setDirty(true); scheduleSession(); } return; }
   stage.classList.remove('panning'); $('#marq').style.display = 'none'; $('#draft').style.display = 'none'; selbox.classList.remove('sizing');
   if (a.k === 'pan') scheduleSession(true);
   if (a.k === 'move' && !a.moved && !e.shiftKey) { // clique simples num item do grupo: fica só ele
@@ -1419,7 +1472,16 @@ stage.addEventListener('wheel', e => {
     S.view.x -= dx; S.view.y -= dy; applyCam();
   }
 }, { passive: false });
-stage.addEventListener('contextmenu', e => { e.preventDefault(); const lk = e.target.closest && e.target.closest('[data-lk]'); if (lk) { selLink = lk.dataset.lk; sel.clear(); render(); } openCtx(e.clientX, e.clientY); });
+const LAMP_I = [{ v: '.4', label: '40%' }, { v: '.7', label: '70%' }, { v: '1', label: '100%' }, { v: '1.3', label: '130%' }, { v: '1.6', label: '160%' }];
+function lampMenu(n, x, y) {
+  const cur = lampList()[n].i;
+  const near = LAMP_I.reduce((a, b) => Math.abs(+b.v - cur) < Math.abs(+a.v - cur) ? b : a).v;
+  showMenu($('#ctxmenu'), x, y, [
+    { label: 'Intensity', choices: LAMP_I, cur: near, fn: v => { if (!S.lamps) S.lamps = lampDefaults(); pushUndo(); S.lamps[n].i = +v; renderLamps(); setDirty(true); } },
+    '-', { label: 'Reset lamps', fn: () => { pushUndo(); S.lamps = null; renderLamps(); setDirty(true); }, disabled: !S.lamps }]);
+}
+stage.addEventListener('contextmenu', e => { const lp = e.target.closest && e.target.closest('[data-part]'); if (lp && (S.light || 'top') === 'desk') { e.preventDefault(); lampMenu(+lp.dataset.lamp, e.clientX, e.clientY); return; } });
+stage.addEventListener('contextmenu', e => { if (e.defaultPrevented) return; e.preventDefault(); const lk = e.target.closest && e.target.closest('[data-lk]'); if (lk) { selLink = lk.dataset.lk; sel.clear(); render(); } openCtx(e.clientX, e.clientY); });
 
 /* ---------------- texto e seções ---------------- */
 function createText(p) {
@@ -1741,7 +1803,7 @@ const extOf = m => { const e = (m.name.split('.').pop() || '').toLowerCase(); re
 async function buildBlob() {
   const used = [...new Set(S.items.filter(i => i.m).map(i => i.m))].map(id => M.get(id)).filter(m => m && m.file);
   const media = used.map(m => ({ id: m.id, name: m.name, type: m.type, kind: m.kind, w: m.w, h: m.h, anim: !!m.anim, size: m.size, path: `media/${m.id}.${extOf(m)}` }));
-  const doc = { app: 'madboard', format: 1, savedWith: `${APP.name} v${APP.version} (b${APP.build})`, savedAt: new Date().toISOString(), name: S.name, view: S.view, board: S.board, light: S.light || 'top', items: S.items, links: S.links || [], media };
+  const doc = { app: 'madboard', format: 1, savedWith: `${APP.name} v${APP.version} (b${APP.build})`, savedAt: new Date().toISOString(), name: S.name, view: S.view, board: S.board, light: S.light || 'top', lamps: S.lamps || null, items: S.items, links: S.links || [], media };
   const files = [{ name: 'board.json', data: new TextEncoder().encode(JSON.stringify(doc, null, 1)) }];
   for (let k = 0; k < used.length; k++) { const m = used[k]; if (m._crc == null) m._crc = crc32(new Uint8Array(await m.file.arrayBuffer())); files.push({ name: media[k].path, data: m.file, crc: m._crc }); }
   return makeZip(files);
@@ -1784,7 +1846,7 @@ async function openBoardFile(f, handle) {
       M.set(m.id, m); idbMediaPut(m);
     }
   } finally { busyT.remove(); }
-  S = { name: doc.name || f.name.replace(/\.[^.]+$/, ''), items: doc.items || [], links: doc.links || [], board: doc.board || null, light: doc.light || 'top', view: doc.view || { x: innerWidth / 2, y: innerHeight / 2, z: 1 } };
+  S = { name: doc.name || f.name.replace(/\.[^.]+$/, ''), items: doc.items || [], links: doc.links || [], board: doc.board || null, light: doc.light || 'top', lamps: doc.lamps || null, view: doc.view || { x: innerWidth / 2, y: innerHeight / 2, z: 1 } };
   if (handle) S.name = f.name.replace(/\.[^.]+$/, '') || S.name;
   fileHandle = handle && new RegExp('\\' + PROJ_EXT + '$', 'i').test(f.name) ? handle : null; // .board antigo: o Ctrl+S grava um .madb novo undoS = []; redoS = []; sel.clear();
   ensureBoard(); bname.value = S.name; fitName(); render(); fitBoard(); setDirty(false); saveSession();
@@ -1823,7 +1885,7 @@ async function restoreSession() {
     M.set(id, { ...r, size: r.file.size, url: URL.createObjectURL(r.file) });
   }
   for (const k of await idb.keys('media')) if (!need.has(k)) idb.del(k, 'media'); // limpa mídias que não estão mais no board
-  S = { name: doc.name || 'Untitled', items: doc.items || [], links: doc.links || [], board: doc.board || null, light: doc.light || 'top', view: doc.view || { x: innerWidth / 2, y: innerHeight / 2, z: 1 } };
+  S = { name: doc.name || 'Untitled', items: doc.items || [], links: doc.links || [], board: doc.board || null, light: doc.light || 'top', lamps: doc.lamps || null, view: doc.view || { x: innerWidth / 2, y: innerHeight / 2, z: 1 } };
   fileHandle = s.handle || null; dirty = !!s.dirty;
   return true;
 }
