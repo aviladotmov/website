@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.7.0 · build 013 · 2026-12-21
+  v0.7.1 · build 014 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.7.0', build: 13, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.7.1', build: 14, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -53,9 +53,10 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #wlight .dark{opacity:0}
 #wlight .glow{mix-blend-mode:soft-light;background:radial-gradient(ellipse 40% 118% at 50% -2%,rgba(255,232,190,1) 0,rgba(255,222,172,.62) 30%,rgba(255,214,160,.26) 62%,rgba(255,214,160,.06) 88%,rgba(255,214,160,0) 100%)}
 #wlight .hot{mix-blend-mode:screen;background:radial-gradient(ellipse 28% 24% at 50% 0,rgba(255,214,150,.42),rgba(255,200,130,.14) 45%,rgba(255,200,130,0) 100%),radial-gradient(ellipse 30% 90% at 50% 0,rgba(255,210,150,.08),rgba(255,210,150,0) 100%)}
-#wlight[data-l=corner] .dark{opacity:1;background:linear-gradient(232deg,rgba(0,0,0,0) 0,rgba(0,0,0,.02) 30%,rgba(0,0,0,.34) 34%,rgba(0,0,0,.42) 100%)}
-#wlight[data-l=corner] .glow{background:radial-gradient(ellipse 80% 110% at 98% 0,rgba(255,206,140,1),rgba(255,190,120,.45) 40%,rgba(255,190,120,.12) 75%,rgba(255,190,120,0) 100%)}
-#wlight[data-l=corner] .hot{background:radial-gradient(ellipse 34% 30% at 100% 0,rgba(255,206,140,.42),rgba(255,190,120,.12) 50%,rgba(255,190,120,0) 100%)}
+#wlight[data-l=corner] .vig{background:radial-gradient(ellipse 80% 85% at 64% 38%,rgba(0,0,0,0) 0,rgba(0,0,0,.08) 45%,rgba(0,0,0,.34) 82%,rgba(0,0,0,.5) 100%)}
+#wlight[data-l=corner] .dark{opacity:1;background:linear-gradient(124deg,rgba(0,0,0,.52) 0,rgba(0,0,0,.46) 17%,rgba(0,0,0,.08) 23%,rgba(0,0,0,0) 27%)}
+#wlight[data-l=corner] .glow{background:radial-gradient(ellipse 100% 115% at 80% 10%,rgba(255,196,124,1) 0,rgba(255,186,116,.78) 38%,rgba(255,178,108,.42) 72%,rgba(255,178,108,.16) 100%)}
+#wlight[data-l=corner] .hot{background:radial-gradient(ellipse 42% 36% at 94% 4%,rgba(255,200,140,.34),rgba(255,190,120,.1) 50%,rgba(255,190,120,0) 100%)}
 #wlight[data-l=desk] .dark{opacity:1;background:rgba(0,0,0,.36);-webkit-mask-image:radial-gradient(ellipse 40% 55% at 9% 14%,transparent 0,rgba(0,0,0,.4) 50%,#000 100%),radial-gradient(ellipse 40% 55% at 91% 50%,transparent 0,rgba(0,0,0,.4) 50%,#000 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
 #wlight[data-l=desk] .glow{background:radial-gradient(ellipse 42% 58% at 8% 12%,rgba(255,214,150,1),rgba(255,200,130,.35) 50%,rgba(255,200,130,0) 85%),radial-gradient(ellipse 42% 58% at 92% 50%,rgba(255,214,150,1),rgba(255,200,130,.35) 50%,rgba(255,200,130,0) 85%)}
 #wlight[data-l=desk] .hot{background:radial-gradient(ellipse 16% 18% at 4% 8%,rgba(255,214,150,.45),rgba(255,214,150,0) 100%),radial-gradient(ellipse 16% 18% at 96% 50%,rgba(255,214,150,.45),rgba(255,214,150,0) 100%)}
@@ -77,14 +78,15 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #wboard .cork{filter:saturate(.72) brightness(.8) contrast(1.05);background-color:#9a6c40;background-size:860px 860px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 10px 22px rgba(0,0,0,.5),inset 0 -4px 12px rgba(0,0,0,.25)}
 #wboard .fr{background-color:#2e1c12}
 #wboard .fr::after{content:'';position:absolute;inset:0}
+#wboard .fr::before{content:'';position:absolute;inset:0;z-index:1;background:var(--fg,none);transition:background .3s}
 #wboard .fr.t{background-size:1100px 275px;background-position:0 -60px}
 #wboard .fr.b{background-size:1100px 275px;background-position:0 -150px}
 #wboard .fr.l,#wboard .fr.r{background-size:275px 1100px}
 #wboard .fr.l{background-position:-90px 0}#wboard .fr.r{background-position:-180px 0}
-#wboard .fr.t::after{background:linear-gradient(180deg,rgba(255,230,200,.14),rgba(0,0,0,.05) 40%,rgba(0,0,0,.35))}
-#wboard .fr.b::after{background:linear-gradient(0deg,rgba(0,0,0,.5),rgba(0,0,0,.1) 50%,rgba(255,230,200,.06))}
-#wboard .fr.l::after{background:linear-gradient(90deg,rgba(255,230,200,.1),rgba(0,0,0,.05) 40%,rgba(0,0,0,.35))}
-#wboard .fr.r::after{background:linear-gradient(270deg,rgba(0,0,0,.45),rgba(0,0,0,.1) 50%,rgba(255,230,200,.05))}
+#wboard .fr.t::after{background:linear-gradient(180deg,rgba(255,230,200,.08),rgba(0,0,0,.05) 40%,rgba(0,0,0,.2))}
+#wboard .fr.b::after{background:linear-gradient(0deg,rgba(0,0,0,.25),rgba(0,0,0,.1) 50%,rgba(255,230,200,.06))}
+#wboard .fr.l::after{background:linear-gradient(90deg,rgba(255,230,200,.1),rgba(0,0,0,.05) 40%,rgba(0,0,0,.2))}
+#wboard .fr.r::after{background:linear-gradient(270deg,rgba(0,0,0,.25),rgba(0,0,0,.1) 50%,rgba(255,230,200,.05))}
 #wpin{pointer-events:none}
 #wstr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 #wstr path{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -550,7 +552,7 @@ function renderBoard() {
   set('.shadow', ox, oy, W, H); set('.cork', B.x, B.y, B.w, B.h);
   set('.lamp', ox - W * .6, oy - H * .6, W * 2.2, H * 2.2);
   const L = (q, l, t, w, h) => { const e = document.querySelector('#wlight ' + q); Object.assign(e.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' }); };
-  L('.vig', ox, oy, W, H); L('.dark', ox, oy, W, H); L('.glow', ox, oy, W, H); L('.hot', ox, oy, W, H);
+  for (const q of ['.vig', '.dark', '.glow', '.hot']) L(q, B.x, B.y, B.w, B.h);
   set('.fr.t', ox, oy, W, F, `polygon(0 0,100% 0,calc(100% - ${F}px) 100%,${F}px 100%)`);
   set('.fr.b', ox, B.y + B.h, W, F, `polygon(${F}px 0,calc(100% - ${F}px) 0,100% 100%,0 100%)`);
   set('.fr.l', ox, oy, F, H, `polygon(0 0,100% ${F}px,100% calc(100% - ${F}px),0 100%)`);
@@ -579,10 +581,16 @@ const DESK_LAMP = `<svg viewBox="0 0 420 700" width="100%" height="100%" style="
 <ellipse cx="152" cy="0" rx="18" ry="90" fill="#ffe9bd"/>
 <ellipse cx="150" cy="0" rx="12" ry="70" fill="#fffef6"/>
 </g></svg>`;
+function lampList() {
+  const B = S.board, F = FRAME, ox = B.x - F, oy = B.y - F, W = B.w + F * 2, H = B.h + F * 2, s = clamp(Math.sqrt(W * H) / 1700, .75, 2.6);
+  return [{ x: ox + 46 * s, y: oy + 70 * s, i: 1 }, { x: ox + W - 46 * s, y: oy + H * .5, i: 1 }];
+}
+function lampOpening(l) { return { x: l.x, y: l.y }; }
 function renderFix() {
   const B = S.board, fx = $('#wfix'), Lm = S.light || 'top';
   $('#wlight').dataset.l = Lm; $('#wboard').dataset.l = Lm; placeLightSw();
   if (!B) return;
+  shadeFrame();
   const F = FRAME, ox = B.x - F, oy = B.y - F, W = B.w + F * 2, H = B.h + F * 2;
   const s = clamp(Math.sqrt(W * H) / 1700, .75, 2.6);
   const box = (el, l, t, w, h, tr) => { Object.assign(el.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px', transform: tr || '' }); return el; };
@@ -597,6 +605,30 @@ function renderFix() {
     box(a, ox + 46 * s - 400 * s, oy + 70 * s - 185 * s, lw, lh);
     box(b, ox + W - 46 * s - (420 - 400) * s, oy + H * .5 - 185 * s, lw, lh, 'scaleX(-1)');
   }
+}
+// fontes de luz pontuais (mundo) para o relevo da moldura e a sombra da moldura na cortiça
+function lightSources() {
+  const B = S.board, F = FRAME, ox = B.x - F, oy = B.y - F, W = B.w + F * 2, H = B.h + F * 2, Lm = S.light || 'top';
+  if (Lm === 'corner') return [{ x: ox + W * 1.25, y: oy - H * .45, w: 1.15 }];
+  if (Lm === 'desk') return lampList().map(l => { const o = lampOpening(l); return { x: o.x, y: o.y, w: .8 + .45 * (l.i ?? 1) }; });
+  if (Lm === 'flat') return [{ x: ox + W / 2, y: oy - H * 1.6, w: .55 }];
+  return [{ x: ox + W / 2, y: oy - H * .08, w: 1.05 }];
+}
+function shadeFrame() {
+  const B = S.board; if (!B) return;
+  const F = FRAME, ox = B.x - F, oy = B.y - F, W = B.w + F * 2, H = B.h + F * 2, D = Math.hypot(W, H), Ls = lightSources();
+  const val = (px, py, nx, ny) => { let v = 0; for (const L of Ls) { const dx = L.x - px, dy = L.y - py, d = Math.hypot(dx, dy) || 1; const facing = clamp((dx * nx + dy * ny) / d, -1, 1); const fall = 1 / (1 + (d / (D * .75)) ** 2); v = Math.max(v, L.w * (.35 + .65 * Math.max(facing, 0)) * fall); } return clamp(v, 0, 1.2); };
+  const col = v => v >= .72 ? `rgba(255,214,160,${((v - .72) * .5).toFixed(3)})` : `rgba(0,0,0,${Math.min(.82, (.72 - v) * 1.2).toFixed(3)})`;
+  const strip = (q, dir, pts, nx, ny) => { const e = $('#wboard .fr.' + q); e.style.setProperty('--fg', `linear-gradient(${dir},${pts.map(([x, y]) => col(val(x, y, nx, ny))).join(',')})`); };
+  const xs = [0, .25, .5, .75, 1].map(t => ox + W * t), ys = [0, .25, .5, .75, 1].map(t => oy + H * t);
+  strip('t', '90deg', xs.map(x => [x, oy + F / 2]), 0, -1);
+  strip('b', '90deg', xs.map(x => [x, oy + H - F / 2]), 0, 1);
+  strip('l', '180deg', ys.map(y => [ox + F / 2, y]), -1, 0);
+  strip('r', '180deg', ys.map(y => [ox + W - F / 2, y]), 1, 0);
+  // sombra da moldura cai na cortiça do lado da luz principal
+  const L = Ls.reduce((a, b) => (b.w > a.w ? b : a)), cx = B.x + B.w / 2, cy = B.y + B.h / 2, d = Math.hypot(L.x - cx, L.y - cy) || 1, k = 14;
+  const dx = -(L.x - cx) / d * k, dy = -(L.y - cy) / d * k;
+  $('#wboard .cork').style.boxShadow = `inset 0 0 0 1px rgba(0,0,0,.55),inset ${dx.toFixed(1)}px ${dy.toFixed(1)}px 22px rgba(0,0,0,.6),inset ${(dx * .3).toFixed(1)}px ${(dy * .3).toFixed(1)}px 6px rgba(0,0,0,.35)`;
 }
 function placeLightSw() { // fica logo acima da luminária (ou do meio da moldura de cima, sem luminária)
   const sw = $('#lightsw'), B = S.board; if (!B || !sw) return;
