@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.13.0 · build 023 · 2026-12-21
+  v0.13.1 · build 024 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.13.0', build: 23, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.13.1', build: 24, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -419,13 +419,21 @@ kbd,.tip kbd{font:600 11px/1 var(--ui);color:#1d1914;background:#d3c7a3;border:0
 
 @media (max-width:1080px){#lightsw .pic{display:none}}
 @media (max-width:860px){#tools{height:52px;padding:0 20px;gap:3px}#tools button.key{width:36px;height:38px}#helpbtn #ver{display:none}#helpbtn{padding:0 7px}}
+
+/* marca do fabricante gravada no painel e plaquinha de latão na moldura */
+#maker{font:700 10px var(--ui,var(--sans));letter-spacing:.24em;color:#877b63;text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,240,210,.12);padding:0 12px 0 4px;border-right:1px solid rgba(0,0,0,.55);box-shadow:1px 0 0 rgba(255,240,210,.06);height:24px;display:flex;align-items:center;user-select:none;pointer-events:none;white-space:nowrap}
+@media (max-width:760px){#maker{display:none}}
+#wboard .plate{display:flex;align-items:center;justify-content:space-between;padding:0 7px;box-sizing:border-box;border-radius:2px;background:linear-gradient(180deg,#d9b871,#a8833f 45%,#7d5f2a 100%);box-shadow:0 1px 0 rgba(255,236,180,.45) inset,0 -1px 0 rgba(0,0,0,.35) inset,0 2px 3px rgba(0,0,0,.6)}
+#wboard .plate b{font:700 12px var(--ui,var(--sans));letter-spacing:.32em;padding-left:.32em;color:#4a3713;text-shadow:0 1px 0 rgba(255,232,170,.55)}
+#wboard .plate i{width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ead29a,#7a5d28 70%);box-shadow:0 0 0 .5px rgba(0,0,0,.5);position:relative}
+#wboard .plate i::after{content:'';position:absolute;left:1px;right:1px;top:2.5px;height:1px;background:rgba(40,28,8,.7);transform:rotate(35deg)}
 </style>
 </head>
 <body>
 
 <div id="stage">
   <div id="world">
-    <div id="wboard"><div class="bd lamp"></div><div class="bd shadow"></div><div class="bd cork"></div><div class="bd fr t"></div><div class="bd fr b"></div><div class="bd fr l"></div><div class="bd fr r"></div></div>
+    <div id="wboard"><div class="bd lamp"></div><div class="bd shadow"></div><div class="bd cork"></div><div class="bd fr t"></div><div class="bd fr b"></div><div class="bd plate"><i></i><b>MADBOARD</b><i></i></div><div class="bd fr l"></div><div class="bd fr r"></div></div>
     <div id="wsec"></div>
     <div id="witems"></div>
     <svg id="wstr"></svg>
@@ -450,7 +458,8 @@ kbd,.tip kbd{font:600 11px/1 var(--ui);color:#1d1914;background:#d3c7a3;border:0
 
 <div id="top">
   <button id="mark" title="Menu"><svg class="lg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M602 50.3L877.5 196.8C910.5 214.3 923.2 255.7 905.6 288.7L900 299.3C882.4 332.3 841 345 808 327.4L806.8 326.8C738.8 412.9 705.2 477.2 695.9 575.9L749.2 604.2C781.2 621.3 793.5 661.4 776.5 693.5L772.7 700.5C755.7 732.6 715.5 744.9 683.4 727.8L534.7 648.8L338.4 929.4L296 906.9L418.9 587.2L270.2 508.1C238.2 491.1 225.9 450.9 242.9 418.9L246.7 411.8C263.7 379.7 303.9 367.5 335.9 384.5L389.3 412.9C465.8 349.9 500.3 286.1 533.7 181.6L532.5 181C499.5 163.4 486.8 122 504.4 89L510 78.4C527.6 45.4 569 32.7 602 50.3Z"/></svg><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px"><path d="M4 6l4 4 4-4"/></svg></button>
-  <input id="bname" spellcheck="false" value="Untitled">
+  <span id="maker" aria-hidden="true">MADBOARD</span>
+  <input id="bname" spellcheck="false" value="Untitled" aria-label="Board name">
   <span id="state"></span>
 </div>
 
@@ -806,6 +815,7 @@ function renderBoard() {
   set('.fr.b', ox, B.y + B.h, W, F, `polygon(${F}px 0,calc(100% - ${F}px) 0,100% 100%,0 100%)`);
   set('.fr.l', ox, oy, F, H, `polygon(0 0,100% ${F}px,100% calc(100% - ${F}px),0 100%)`);
   set('.fr.r', B.x + B.w, oy, F, H, `polygon(0 ${F}px,100% 0,100% 100%,0 calc(100% - ${F}px))`);
+  set('.plate', B.x + B.w / 2 - 86, B.y + B.h + F / 2 - 13, 172, 26); // plaquinha de latão no meio da moldura de baixo
   renderFix();
 }
 const LIGHTS = [{ v: 'top', label: 'Ceiling' }, { v: 'corner', label: 'Corner' }, { v: 'desk', label: 'Lamps' }, { v: 'flat', label: 'Neutral' }];
@@ -998,6 +1008,7 @@ function shadeFrame() {
   strip('b', '90deg', xs.map(x => [x, oy + H - F / 2]), 0, 1);
   strip('l', '180deg', ys.map(y => [ox + F / 2, y]), -1, 0);
   strip('r', '180deg', ys.map(y => [ox + W - F / 2, y]), 1, 0);
+  { const v = val(B.x + B.w / 2, oy + H - F / 2, 0, 1); $('#wboard .plate').style.filter = `brightness(${clamp(.35 + v * .8, .3, 1.25).toFixed(3)})`; }
   // sombra da moldura cai na cortiça do lado da luz principal
   const L = Ls.reduce((a, b) => (b.w > a.w ? b : a)), cx = B.x + B.w / 2, cy = B.y + B.h / 2, d = Math.hypot(L.x - cx, L.y - cy) || 1, k = 14;
   const dx = -(L.x - cx) / d * k, dy = -(L.y - cy) / d * k;
