@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.6.0 · build 010 · 2026-12-21
+  v0.6.1 · build 011 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -9,11 +9,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MadBoard</title>
-<link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'><rect x='8' y='8' width='46' height='34' rx='6' fill='%239b9ba1'/><rect x='8' y='48' width='30' height='40' rx='6' fill='%235f5f64'/><rect x='44' y='48' width='44' height='40' rx='6' fill='%23ff5b24'/><rect x='60' y='8' width='28' height='34' rx='6' fill='%235f5f64'/></svg>">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiPjxyZWN0IHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHJ4PSIxODAiIGZpbGw9IiNmMmVkZTQiLz48cGF0aCBmaWxsPSIjMTExMTExIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik02MDIgNTAuM0w4NzcuNSAxOTYuOEM5MTAuNSAyMTQuMyA5MjMuMiAyNTUuNyA5MDUuNiAyODguN0w5MDAgMjk5LjNDODgyLjQgMzMyLjMgODQxIDM0NSA4MDggMzI3LjRMODA2LjggMzI2LjhDNzM4LjggNDEyLjkgNzA1LjIgNDc3LjIgNjk1LjkgNTc1LjlMNzQ5LjIgNjA0LjJDNzgxLjIgNjIxLjMgNzkzLjUgNjYxLjQgNzc2LjUgNjkzLjVMNzcyLjcgNzAwLjVDNzU1LjcgNzMyLjYgNzE1LjUgNzQ0LjkgNjgzLjQgNzI3LjhMNTM0LjcgNjQ4LjhMMzM4LjQgOTI5LjRMMjk2IDkwNi45TDQxOC45IDU4Ny4yTDI3MC4yIDUwOC4xQzIzOC4yIDQ5MS4xIDIyNS45IDQ1MC45IDI0Mi45IDQxOC45TDI0Ni43IDQxMS44QzI2My43IDM3OS43IDMwMy45IDM2Ny41IDMzNS45IDM4NC41TDM4OS4zIDQxMi45QzQ2NS44IDM0OS45IDUwMC4zIDI4Ni4xIDUzMy43IDE4MS42TDUzMi41IDE4MUM0OTkuNSAxNjMuNCA0ODYuOCAxMjIgNTA0LjQgODlMNTEwIDc4LjRDNTI3LjYgNDUuNCA1NjkgMzIuNyA2MDIgNTAuM1oiLz48L3N2Zz4=">">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.6.0', build: 10, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.6.1', build: 11, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -269,7 +269,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 </div></div>
 
 <div id="top">
-  <button id="mark" title="Menu"><svg class="lg" viewBox="0 0 24 24"><circle cx="9.5" cy="9.5" r="5.5" fill="currentColor"/><path d="M12.5 12.5L20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px"><path d="M4 6l4 4 4-4"/></svg></button>
+  <button id="mark" title="Menu"><svg class="lg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M602 50.3L877.5 196.8C910.5 214.3 923.2 255.7 905.6 288.7L900 299.3C882.4 332.3 841 345 808 327.4L806.8 326.8C738.8 412.9 705.2 477.2 695.9 575.9L749.2 604.2C781.2 621.3 793.5 661.4 776.5 693.5L772.7 700.5C755.7 732.6 715.5 744.9 683.4 727.8L534.7 648.8L338.4 929.4L296 906.9L418.9 587.2L270.2 508.1C238.2 491.1 225.9 450.9 242.9 418.9L246.7 411.8C263.7 379.7 303.9 367.5 335.9 384.5L389.3 412.9C465.8 349.9 500.3 286.1 533.7 181.6L532.5 181C499.5 163.4 486.8 122 504.4 89L510 78.4C527.6 45.4 569 32.7 602 50.3Z"/></svg><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px"><path d="M4 6l4 4 4-4"/></svg></button>
   <input id="bname" spellcheck="false" value="Untitled">
   <span id="state"></span>
 </div>
