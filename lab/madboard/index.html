@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.10.0 · build 017 · 2026-12-21
+  v0.10.1 · build 018 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.10.0', build: 17, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.10.1', build: 18, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -59,6 +59,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #stage.lampdrag,#stage.lampdrag *{cursor:grabbing!important}
 #wboard .cork::after{display:block!important;content:'';position:absolute;inset:0;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse 75% 75% at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.22) 100%)}
 #wboard[data-l=flat] .cork::after{opacity:.6}
+#wboard[data-l=corner] .cork{filter:saturate(.72) brightness(.8) contrast(1.05)} /* Corner aprovada com a cortiça anterior */
 #wboard[data-l=flat] .cork{filter:saturate(.78) brightness(1.04) contrast(1.04)}
 /* modos de luz: top (luminária de teto), corner (luz de canto, corte marcado), desk (duas luminárias articuladas), flat (neutra) */
 #wlight .bd,#wboard .lamp{transition:opacity .4s var(--ease),left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease)}
@@ -71,8 +72,8 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #wfix .tube::after{content:'';position:absolute;left:3%;right:3%;bottom:-2px;height:32%;border-radius:0 0 3px 3px;background:linear-gradient(180deg,#fffdf4,#ffeecb);box-shadow:0 0 18px 4px rgba(255,236,196,.75),0 18px 60px 18px rgba(255,226,170,.28)}
 #wfix .tube i{position:absolute;top:-34px;width:6px;height:36px;background:linear-gradient(90deg,#141312,#3a3936,#141312)}
 #wboard .shadow{box-shadow:0 40px 90px rgba(0,0,0,.65),0 10px 24px rgba(0,0,0,.5);border-radius:3px}
-#wboard .cork::before{content:'';position:absolute;inset:0;background:var(--cork) 311px 187px/1490px 1490px;opacity:.45}
-#wboard .cork{filter:saturate(.72) brightness(.8) contrast(1.05);background-color:#9a6c40;background-size:860px 860px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 10px 22px rgba(0,0,0,.5),inset 0 -4px 12px rgba(0,0,0,.25)}
+#wboard .cork::before{content:'';position:absolute;inset:0;background:var(--cork) 311px 187px/930px 930px;opacity:.4}
+#wboard .cork{filter:saturate(.66) brightness(.74) contrast(1);background-color:#8f6942;background-size:520px 520px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 10px 22px rgba(0,0,0,.5),inset 0 -4px 12px rgba(0,0,0,.25)}
 #wboard .fr{background-color:#2e1c12}
 #wboard .fr::after{content:'';position:absolute;inset:0}
 #wboard .fr::before{content:'';position:absolute;inset:0;z-index:1;background:var(--fg,none);transition:background .3s}
@@ -101,7 +102,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 
 .it{position:absolute;left:0;top:0}
 .it img,.it video{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none;border-radius:calc(2px / var(--z))}
-.it.media,.it.embed{background:#151517;box-shadow:0 1px 2px rgba(0,0,0,.35),var(--shx,0px) var(--shy,10px) var(--shb,22px) var(--shs,-8px) rgba(0,0,0,var(--sha,.6))}
+.it.media,.it.embed{background:#151517;box-shadow:0 0 0 .5px rgba(0,0,0,.4),0 0 2px rgba(0,0,0,.45),calc(var(--shx,0px) * .25) calc(var(--shy,10px) * .25) 3px rgba(0,0,0,.3),var(--shx,0px) var(--shy,10px) var(--shb,22px) var(--shs,-8px) rgba(0,0,0,var(--sha,.6))}
 .it.embed iframe{display:block;width:100%;height:100%;border:0;pointer-events:none;border-radius:calc(2px / var(--z))}
 .it.embed.on.solo iframe{pointer-events:auto}
 .it.embed.playing .tag{display:none}
@@ -115,7 +116,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 .it.text .tx:empty::before{content:'Type something';color:rgba(29,26,22,.45)}
 .tx.f-hand{font-family:'Caveat','Segoe Print','Bradley Hand',cursive!important;font-weight:500!important;line-height:1.15!important}
 .tx.f-marker{font-family:'Permanent Marker','Segoe Print',cursive!important;line-height:1.2!important}
-.it.note{filter:drop-shadow(0 1px .8px rgba(0,0,0,.32)) drop-shadow(var(--shx,3px) var(--shy,9px) calc(var(--shb,22px) * .32) rgba(0,0,0,.36))}
+.it.note{filter:drop-shadow(0 0 1px rgba(0,0,0,.55)) drop-shadow(calc(var(--shx,3px) * .25) calc(var(--shy,9px) * .25) 2.5px rgba(0,0,0,.32)) drop-shadow(var(--shx,3px) var(--shy,9px) calc(var(--shb,22px) * .45) rgba(0,0,0,.42))}
 .it.note .paper{position:absolute;inset:0;z-index:-1;width:100%;height:100%;overflow:visible;pointer-events:none}
 .it.note .paper .pp{fill:var(--nc,#f6e27a)}
 
@@ -126,6 +127,8 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 .it.scrib{pointer-events:none}
 .it.scrib svg{position:absolute;left:0;top:0;overflow:visible}
 .it.scrib .ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.it.scrib .ink{opacity:.92;mix-blend-mode:multiply;filter:url(#inkr)}
+.it.scrib .streak{opacity:.4;mix-blend-mode:multiply;filter:url(#inkr)}
 .it.scrib .hit{fill:none;stroke:transparent;stroke-width:16px;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:default}
 
 .it.color .sw{width:100%;height:100%;border-radius:calc(2px / var(--z));box-shadow:0 1px 2px rgba(0,0,0,.35),calc(var(--shx,0px) * .8) calc(var(--shy,10px) * .8) 16px -6px rgba(0,0,0,.5)}
@@ -268,7 +271,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
     <div id="wsec"></div>
     <div id="witems"></div>
     <svg id="wstr"></svg>
-    <svg width="0" height="0" style="position:absolute"><defs><pattern id="ptex" patternUnits="userSpaceOnUse" width="90" height="90"><image id="ptexi" width="90" height="90" preserveAspectRatio="none"/></pattern><radialGradient id="phl" cx=".36" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".18" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient><linearGradient id="pndl" x1="0" x2="1"><stop offset="0" stop-color="#6d7075"/><stop offset=".45" stop-color="#e8eaee"/><stop offset="1" stop-color="#55585d"/></linearGradient><filter id="nblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="nband" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset=".14" stop-color="#000" stop-opacity=".035"/><stop offset=".17" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".04"/></linearGradient><linearGradient id="pg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient></defs></svg>
+    <svg width="0" height="0" style="position:absolute"><defs><filter id="inkr" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" result="d"/><feComponentTransfer in="n" result="a"><feFuncA type="linear" slope="1.2" intercept=".45"/></feComponentTransfer><feComposite in="d" in2="a" operator="in"/></filter><pattern id="ptex" patternUnits="userSpaceOnUse" width="90" height="90"><image id="ptexi" width="90" height="90" preserveAspectRatio="none"/></pattern><radialGradient id="phl" cx=".36" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".18" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient><linearGradient id="pndl" x1="0" x2="1"><stop offset="0" stop-color="#6d7075"/><stop offset=".45" stop-color="#e8eaee"/><stop offset="1" stop-color="#55585d"/></linearGradient><filter id="nblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="nband" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset=".14" stop-color="#000" stop-opacity=".035"/><stop offset=".17" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".04"/></linearGradient><linearGradient id="pg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient></defs></svg>
     <div id="wpin"></div>
     <div id="wlight"><canvas class="lm" width="2" height="2"></canvas><canvas class="ld" width="2" height="2"></canvas></div>
     <div id="wfix"></div>
@@ -398,7 +401,8 @@ let undoS = [], redoS = [];
 let editing = null; // id do texto/seção em edição
 let selLink = null; // barbante selecionado
 const PIN_COLORS = ['#e0453a', '#3f7fe0', '#f2c230', '#3fae6a', '#9b59d0', '#eeeeef'];
-const NOTE_COLORS = ['#f6e27a', '#f7a8c4', '#a6e3ae', '#9dd3f2', '#f9b97a', '#efe9dc'];
+const NOTE_COLORS = ['#ead690', '#e7b0bd', '#b5d6ae', '#abcbdc', '#e9b88f', '#e9e3d5'];
+const NOTE_OLD = { '#f6e27a': '#ead690', '#f7a8c4': '#e7b0bd', '#a6e3ae': '#b5d6ae', '#9dd3f2': '#abcbdc', '#f9b97a': '#e9b88f', '#efe9dc': '#e9e3d5' }; // cores da v0.10 e antes
 const INK = ['#e0453a', '#eeeeef', '#1c1c1c', '#f2c230', '#3f7fe0'];
 const STRING_COLORS = ['#c8312a', '#eeeeef', '#1c1c1c', '#f2c230', '#3f7fe0'];
 const FONTS = [{ label: 'Sans', v: 'sans' }, { label: 'Hand', v: 'hand' }, { label: 'Marker', v: 'marker' }];
@@ -584,8 +588,8 @@ function lampElbow(l) {
   return Math.abs(e1.x - cx) > Math.abs(e2.x - cx) ? e1 : e2;
 }
 const LAMP_DEFS = `<defs><linearGradient id="lm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a4844"/><stop offset=".45" stop-color="#1e1d1b"/><stop offset="1" stop-color="#0a0a09"/></linearGradient>
-<radialGradient id="lb" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#ffdca0"/><stop offset=".35" stop-color="#ffb866" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a40" stop-opacity="0"/></radialGradient>
-<clipPath id="lcone" clipPathUnits="userSpaceOnUse"><path d="M150,-92 L150,92 L700,420 L700,-420Z"/></clipPath>
+<radialGradient id="lb" gradientUnits="userSpaceOnUse" cx="150" cy="0" r="1100"><stop offset="0" stop-color="#ffdca0"/><stop offset=".1" stop-color="#ffc27a" stop-opacity=".6"/><stop offset=".35" stop-color="#ffb060" stop-opacity=".2"/><stop offset=".7" stop-color="#ff9a40" stop-opacity=".06"/><stop offset="1" stop-color="#ff9a40" stop-opacity="0"/></radialGradient>
+<clipPath id="lcone" clipPathUnits="userSpaceOnUse"><path d="M150,-92 L150,92 L1300,700 L1300,-700Z"/></clipPath>
 <filter id="lgl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="14"/></filter></defs>`;
 function lampSVG(l, n) {
   const s = l.s, e = lampElbow(l), f = v => Math.round(v * 10) / 10, deg = l.a * 180 / Math.PI, gl = clamp(.35 + .35 * l.i, .3, .95);
@@ -601,7 +605,7 @@ function lampSVG(l, n) {
 <path d="M-26,-26 Q-40,0 -26,26" fill="none" stroke="#5b5852" stroke-width="2"/>
 <path d="M18,${Math.cos(l.a) > 0 ? -34 : 34} L150,${Math.cos(l.a) > 0 ? -92 : 92}" stroke="#8a857c" stroke-width="2.5" opacity=".55"/>
 <circle cx="-8" cy="0" r="16" fill="#151514" stroke="#4a4844" stroke-width="2"/></g>
-<g filter="url(#lgl)" style="pointer-events:none;mix-blend-mode:screen"><g clip-path="url(#lcone)"><rect x="150" y="-260" width="300" height="520" fill="url(#lb)" opacity="${gl.toFixed(2)}"/></g></g>
+<g filter="url(#lgl)" style="pointer-events:none;mix-blend-mode:screen"><g clip-path="url(#lcone)"><rect x="150" y="-700" width="1150" height="1400" fill="url(#lb)" opacity="${gl.toFixed(2)}"/></g></g>
 <ellipse cx="152" cy="0" rx="18" ry="90" fill="#ffe9bd"/><ellipse cx="150" cy="0" rx="12" ry="70" fill="#fffef6" opacity="${clamp(.55 + .3 * l.i, .5, 1).toFixed(2)}"/>
 <ellipse cx="156" cy="0" rx="34" ry="100" fill="transparent" data-lamp="${n}" data-part="aim"/>
 </g></g>`;
@@ -869,7 +873,7 @@ function buildContent(el, it) {
   else if (it.t === 'vid') el.innerHTML = `<video src="${m.url}" muted loop autoplay playsinline></video><i class="tag">VIDEO</i>`;
   else if (it.t === 'text') el.innerHTML = '<div class="tx"></div>';
   else if (it.t === 'note') el.innerHTML = '<div class="tx"></div>' + notePaper(it);
-  else if (it.t === 'scrib') { const d = scribPath(it); el.innerHTML = `<svg width="${it.w}" height="${it.h}"><path class="ln" d="${d}" stroke="${esc(it.c)}" stroke-width="${it.sw}"/><path class="hit" d="${d}"/></svg>`; }
+  else if (it.t === 'scrib') { const d = scribPath(it); el.innerHTML = `<svg width="${it.w}" height="${it.h}"><path class="ln ink" d="${d}" stroke="${esc(it.c)}" stroke-width="${it.sw}"/><path class="ln streak" d="${d}" stroke="${esc(it.c)}" stroke-width="${(it.sw * .5).toFixed(1)}" stroke-dasharray="${(it.sw * 9).toFixed(1)} ${(it.sw * 4).toFixed(1)} ${(it.sw * 2).toFixed(1)} ${(it.sw * 6).toFixed(1)}"/><path class="hit" d="${d}"/></svg>`; }
   else if (it.t === 'color') el.innerHTML = `<div class="sw" style="background:${esc(it.c)}"></div><span class="hex">${esc(it.c.toUpperCase())}</span>`;
   else if (it.t === 'sec') el.innerHTML = '<div class="sl"></div>';
   else if (it.t === 'link') {
@@ -904,7 +908,7 @@ function render() {
       tx.className = 'tx f-' + f;
       tx.style.fontSize = (it.fs || 20) * (f === 'hand' ? 1.3 : 1) + 'px';
       tx.style.color = it.ink || '';
-      if (it.t === 'note') el.style.setProperty('--nc', it.nc || NOTE_COLORS[0]);
+      if (it.t === 'note') { if (NOTE_OLD[it.nc]) it.nc = NOTE_OLD[it.nc]; el.style.setProperty('--nc', it.nc || NOTE_COLORS[0]); }
       if (editing !== it.id && tx.textContent !== it.text) tx.textContent = it.text || '';
     }
     if (it.t === 'sec') { const sl = el.firstChild; if (editing !== it.id && sl.textContent !== it.name) sl.textContent = it.name || 'Section'; }
@@ -920,7 +924,7 @@ function render() {
 /* ---------------- pins, barbantes e rabiscos ----------------
    Pin: propriedade do item (it.pin = cor). Barbante: S.links = [{ id, a, b, c }] entre dois itens;
    ele sai do pin de cada ponta (ligar dois itens já prende um pin neles). Desenhados acima dos itens. */
-const pinSize = it => clamp(Math.min(it.w, it.h) * 0.08, 14, 32);
+const pinSize = it => clamp(Math.min(it.w, it.h) * 0.1, 22, 40);
 function anchor(it) { return it.t !== 'sec' ? { x: it.x + it.w / 2, y: it.y + pinSize(it) * 0.9 } : { x: it.x + it.w / 2, y: it.y }; } // ponto onde a agulha entra
 function tieAt(it) { const a = anchor(it); return it.t !== 'sec' ? { x: a.x - pinSize(it) * 0.08, y: a.y - pinSize(it) * 0.42 } : a; } // onde o barbante amarra (no corpo do pin)
 /* pin desenhado em 40×40: a agulha entra no quadro em (20,30); cabeça e corpo inclinados para cima, sombra para baixo/direita (luz de cima) */
@@ -966,7 +970,7 @@ function stringD(a, b, seed = 0) { // curva com caimento um pouco irregular e pe
 }
 let strRaf = 0;
 function renderStrings() {
-  const z = S.view.z, sw = Math.max(3.2, 1.3 / z); let h = '';
+  const z = S.view.z, sw = Math.max(4.4, 1.6 / z); let h = '';
   S.links = S.links || [];
   for (const l of S.links) {
     const A = byId(l.a), B = byId(l.b); if (!A || !B) continue;
@@ -1012,7 +1016,7 @@ function scribPath(it) {
   return d;
 }
 function newScrib(x, y, w, h) {
-  return { id: uid(), t: 'scrib', style: LAST.style, c: LAST.ink, sw: Math.round(Math.max(2, 5 / S.view.z) * 10) / 10, seed: (Math.random() * 4294967295) >>> 0, x: Math.round(x), y: Math.round(y), w: Math.max(20, Math.round(w)), h: Math.max(14, Math.round(h)) };
+  return { id: uid(), t: 'scrib', style: LAST.style, c: LAST.ink, sw: Math.round(Math.max(2, 3.6 / S.view.z) * 10) / 10, seed: (Math.random() * 4294967295) >>> 0, x: Math.round(x), y: Math.round(y), w: Math.max(20, Math.round(w)), h: Math.max(14, Math.round(h)) };
 }
 function circleSel() {
   const list = S.items.filter(i => sel.has(i.id) && i.t !== 'scrib'); if (!list.length) return;
@@ -1092,13 +1096,13 @@ function notePaper(it) {
   let defs = '', over = '';
   shades.forEach((s, n) => {
     const x2 = s.pt[0], y2 = s.pt[1], x1 = x2 + s.ix * s.c * 1.5, y1 = y2 + s.iy * s.c * 1.5;
-    defs += `<linearGradient id="${gid}${n}" gradientUnits="userSpaceOnUse" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#000" stop-opacity=".09"/><stop offset=".62" stop-color="#000" stop-opacity=".05"/><stop offset=".85" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".26"/></linearGradient>`;
+    defs += `<linearGradient id="${gid}${n}" gradientUnits="userSpaceOnUse" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#000" stop-opacity=".09"/><stop offset=".62" stop-color="#000" stop-opacity=".05"/><stop offset=".85" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>`;
     over += `<path d="${d}" fill="url(#${gid}${n})"/>`;
   });
   return `<svg class="paper" viewBox="0 0 100 100" preserveAspectRatio="none"><defs>${defs}</defs>` +
     shadows.map(p => `<path d="${p}" fill="rgba(0,0,0,.5)" filter="url(#nblur)"/>`).join('') +
     `<path class="pp" d="${d}"/><path d="${d}" fill="url(#ptex)" opacity=".16" style="mix-blend-mode:multiply"/><path d="${d}" fill="url(#nband)"/>${over}` +
-    flaps.map(p => `<path d="${p}" fill="#fff" fill-opacity=".2"/>`).join('') + '</svg>';
+    flaps.map(p => `<path d="${p}" fill="#000" fill-opacity=".05"/><path d="${p}" fill="url(#ptex)" opacity=".22" style="mix-blend-mode:multiply"/><path d="${p}" fill="none" stroke="rgba(0,0,0,.14)" stroke-width=".35"/>`).join('') + '</svg>';
 }
 function createNote(p) {
   const w = Math.round(220 / S.view.z);
