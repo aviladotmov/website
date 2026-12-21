@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   MadBoard
-  v0.8.0 · build 015 · 2026-12-21
+  v0.9.0 · build 016 · 2026-12-21
   André Ávila · avila.mov
 -->
 <html lang="en">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script>
-  const APP = { name: 'MadBoard', version: '0.8.0', build: 15, date: '2026-12-21' };
+  const APP = { name: 'MadBoard', version: '0.9.0', build: 16, date: '2026-12-21' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 <style>
@@ -46,27 +46,14 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 #wlight{position:absolute;left:0;top:0;pointer-events:none}
 #wlight .bd{position:absolute;transition:left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease)}
 #wlight.now .bd{transition:none}
-/* luz em duas camadas: (1) .vig = luz central de base, cantos escuros (todas as opções);
-   (2) a luz da luminária SOMA por cima (.glow soft-light + .hot screen); .dark só para o corte de sombra (Corner/Lamps).
-   Neutral: só uma vinheta leve na cortiça (por baixo dos itens, não muda as cores deles). */
-#wlight .vig{background:radial-gradient(ellipse 62% 66% at 50% 46%,rgba(0,0,0,.1) 0,rgba(0,0,0,.24) 38%,rgba(0,0,0,.56) 74%,rgba(0,0,0,.76) 100%)}
-#wlight .dark{opacity:0}
-#wlight .glow{mix-blend-mode:soft-light;background:radial-gradient(ellipse 40% 118% at 50% -2%,rgba(255,232,190,1) 0,rgba(255,222,172,.62) 30%,rgba(255,214,160,.26) 62%,rgba(255,214,160,.06) 88%,rgba(255,214,160,0) 100%)}
-#wlight .hot{mix-blend-mode:screen;background:radial-gradient(ellipse 28% 24% at 50% 0,rgba(255,214,150,.42),rgba(255,200,130,.14) 45%,rgba(255,200,130,0) 100%),radial-gradient(ellipse 30% 90% at 50% 0,rgba(255,210,150,.08),rgba(255,210,150,0) 100%)}
-#wlight[data-l=corner] .vig{background:radial-gradient(ellipse 80% 85% at 64% 38%,rgba(0,0,0,0) 0,rgba(0,0,0,.08) 45%,rgba(0,0,0,.34) 82%,rgba(0,0,0,.5) 100%)}
-#wlight[data-l=corner] .dark{opacity:1;background:linear-gradient(124deg,rgba(0,0,0,.52) 0,rgba(0,0,0,.46) 17%,rgba(0,0,0,.08) 23%,rgba(0,0,0,0) 27%)}
-#wlight[data-l=corner] .glow{background:radial-gradient(ellipse 100% 115% at 80% 10%,rgba(255,196,124,1) 0,rgba(255,186,116,.78) 38%,rgba(255,178,108,.42) 72%,rgba(255,178,108,.16) 100%)}
-#wlight[data-l=corner] .hot{background:radial-gradient(ellipse 42% 36% at 94% 4%,rgba(255,200,140,.34),rgba(255,190,120,.1) 50%,rgba(255,190,120,0) 100%)}
-#wlight[data-l=desk] .dark{opacity:1;background:rgba(0,0,0,.36);-webkit-mask-image:radial-gradient(ellipse 40% 55% at 9% 14%,transparent 0,rgba(0,0,0,.4) 50%,#000 100%),radial-gradient(ellipse 40% 55% at 91% 50%,transparent 0,rgba(0,0,0,.4) 50%,#000 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
-#wlight[data-l=desk] .glow{background:radial-gradient(ellipse 42% 58% at 8% 12%,rgba(255,214,150,1),rgba(255,200,130,.35) 50%,rgba(255,200,130,0) 85%),radial-gradient(ellipse 42% 58% at 92% 50%,rgba(255,214,150,1),rgba(255,200,130,.35) 50%,rgba(255,200,130,0) 85%)}
-#wlight[data-l=desk] .hot{background:radial-gradient(ellipse 16% 18% at 4% 8%,rgba(255,214,150,.45),rgba(255,214,150,0) 100%),radial-gradient(ellipse 16% 18% at 96% 50%,rgba(255,214,150,.45),rgba(255,214,150,0) 100%)}
-#wlight[data-l=flat] .bd{opacity:0}
-#wlight[data-l=desk] .glow,#wlight[data-l=desk] .hot,#wlight[data-l=desk] .dark{opacity:0}
-#wlight[data-l=desk] .vig{background:radial-gradient(ellipse 62% 66% at 50% 46%,rgba(0,0,0,.22) 0,rgba(0,0,0,.36) 38%,rgba(0,0,0,.6) 74%,rgba(0,0,0,.78) 100%)}
-#wlight .beams{position:absolute;overflow:hidden;pointer-events:none}
-#wlight .beams i{position:absolute;transform-origin:50% 50%}
-#wlight .beams .bg{mix-blend-mode:soft-light}
-#wlight .beams .bh{mix-blend-mode:screen}
+/* luz (v0.9): mapa de luz calculado por pixel num canvas (paintLight), do tamanho da cortiça, acima dos itens.
+   Duas camadas do mesmo mapa: .lm (multiply) escurece onde a luz é menor que 1; .ld (color-dodge) multiplica acima de 1
+   (dodge com s = 1 - 1/g equivale a base × g). Resultado: base × luz, com estouro de verdade perto da fonte.
+   Neutral: sem mapa, só uma vinheta leve na cortiça (por baixo dos itens, não muda as cores deles). */
+#wlight canvas{position:absolute;display:block;transition:opacity .4s var(--ease)}
+#wlight .lm{mix-blend-mode:multiply}
+#wlight .ld{mix-blend-mode:color-dodge}
+#wlight[data-l=flat] canvas{opacity:0}
 #wfix .lamps [data-part]{pointer-events:auto;cursor:grab}
 #wfix .lamps [data-part=aim]{cursor:crosshair}
 #stage.lampdrag,#stage.lampdrag *{cursor:grabbing!important}
@@ -75,7 +62,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 /* modos de luz: top (luminária de teto), corner (luz de canto, corte marcado), desk (duas luminárias articuladas), flat (neutra) */
 #wlight .bd,#wboard .lamp{transition:opacity .4s var(--ease),left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease)}
 #wboard[data-l=corner] .lamp{background:radial-gradient(ellipse 34% 30% at 76% 24%,rgba(255,206,150,.2),rgba(255,200,140,.06) 45%,rgba(0,0,0,0) 72%)}
-#wboard[data-l=desk] .lamp{background:radial-gradient(ellipse 16% 16% at 27% 31%,rgba(255,214,160,.24),rgba(0,0,0,0) 70%),radial-gradient(ellipse 16% 16% at 73% 50%,rgba(255,214,160,.24),rgba(0,0,0,0) 70%)}
+#wboard[data-l=desk] .lamp{background:none}
 #wfix{position:absolute;left:0;top:0;pointer-events:none}
 #wfix.now>*{transition:none}
 #wfix>*,#wfix svg{position:absolute;overflow:visible;transition:left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease)}
@@ -113,7 +100,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 
 .it{position:absolute;left:0;top:0}
 .it img,.it video{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none;border-radius:calc(2px / var(--z))}
-.it.media,.it.embed{background:#151517;box-shadow:0 1px 2px rgba(0,0,0,.35),0 10px 22px -8px rgba(0,0,0,.6)}
+.it.media,.it.embed{background:#151517;box-shadow:0 1px 2px rgba(0,0,0,.35),var(--shx,0px) var(--shy,10px) var(--shb,22px) var(--shs,-8px) rgba(0,0,0,var(--sha,.6))}
 .it.embed iframe{display:block;width:100%;height:100%;border:0;pointer-events:none;border-radius:calc(2px / var(--z))}
 .it.embed.on.solo iframe{pointer-events:auto}
 .it.embed.playing .tag{display:none}
@@ -127,7 +114,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 .it.text .tx:empty::before{content:'Type something';color:rgba(29,26,22,.45)}
 .tx.f-hand{font-family:'Caveat','Segoe Print','Bradley Hand',cursive!important;font-weight:500!important;line-height:1.15!important}
 .tx.f-marker{font-family:'Permanent Marker','Segoe Print',cursive!important;line-height:1.2!important}
-.it.note{filter:drop-shadow(0 1px .8px rgba(0,0,0,.32)) drop-shadow(3px 9px 7px rgba(0,0,0,.34))}
+.it.note{filter:drop-shadow(0 1px .8px rgba(0,0,0,.32)) drop-shadow(var(--shx,3px) var(--shy,9px) calc(var(--shb,22px) * .32) rgba(0,0,0,.36))}
 .it.note .paper{position:absolute;inset:0;z-index:-1;width:100%;height:100%;overflow:visible;pointer-events:none}
 .it.note .paper .pp{fill:var(--nc,#f6e27a)}
 
@@ -140,10 +127,10 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
 .it.scrib .ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .it.scrib .hit{fill:none;stroke:transparent;stroke-width:16px;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:default}
 
-.it.color .sw{width:100%;height:100%;border-radius:calc(2px / var(--z));box-shadow:0 1px 2px rgba(0,0,0,.35),0 8px 16px -6px rgba(0,0,0,.5)}
+.it.color .sw{width:100%;height:100%;border-radius:calc(2px / var(--z));box-shadow:0 1px 2px rgba(0,0,0,.35),calc(var(--shx,0px) * .8) calc(var(--shy,10px) * .8) 16px -6px rgba(0,0,0,.5)}
 .it.color .hex{position:absolute;left:0;top:100%;margin-top:calc(6px / var(--z));font:500 11px/1 var(--mono);color:var(--dim);transform:scale(calc(1 / var(--z)));transform-origin:0 0;white-space:nowrap;color:rgba(29,26,22,.75)}
 
-.it.link{display:flex;flex-direction:column;background:#f1ede4;border-radius:2px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.35),0 10px 22px -8px rgba(0,0,0,.6)}
+.it.link{display:flex;flex-direction:column;background:#f1ede4;border-radius:2px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.35),var(--shx,0px) var(--shy,10px) var(--shb,22px) var(--shs,-8px) rgba(0,0,0,var(--sha,.6))}
 .it.link .lth{flex:1;min-height:0;background:#111 center/cover no-repeat}
 .it.link .lth.none{display:flex;align-items:center;justify-content:center;font:600 34px var(--sans);color:#8c857a;background:#e2ddd2}
 .it.link .lmeta{padding:10px 12px;display:flex;flex-direction:column;gap:3px;flex:none}
@@ -278,7 +265,7 @@ kbd{font:500 10px/1 var(--mono);color:var(--dim);padding:3px 5px;border:1px soli
     <svg id="wstr"></svg>
     <svg width="0" height="0" style="position:absolute"><defs><pattern id="ptex" patternUnits="userSpaceOnUse" width="90" height="90"><image id="ptexi" width="90" height="90" preserveAspectRatio="none"/></pattern><radialGradient id="phl" cx=".36" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".18" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient><linearGradient id="pndl" x1="0" x2="1"><stop offset="0" stop-color="#6d7075"/><stop offset=".45" stop-color="#e8eaee"/><stop offset="1" stop-color="#55585d"/></linearGradient><filter id="nblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="nband" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset=".14" stop-color="#000" stop-opacity=".035"/><stop offset=".17" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".04"/></linearGradient><linearGradient id="pg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient></defs></svg>
     <div id="wpin"></div>
-    <div id="wlight"><div class="bd vig"></div><div class="bd dark"></div><div class="bd glow"></div><div class="bd hot"></div><div class="beams"></div></div>
+    <div id="wlight"><canvas class="lm" width="2" height="2"></canvas><canvas class="ld" width="2" height="2"></canvas></div>
     <div id="wfix"></div>
     <div id="wui"><div id="selbox"><i class="hd" data-h="nw"></i><i class="hd" data-h="ne"></i><i class="hd" data-h="sw"></i><i class="hd" data-h="se"></i><span class="dim"></span></div></div>
   </div>
@@ -561,7 +548,7 @@ function renderBoard() {
   set('.shadow', ox, oy, W, H); set('.cork', B.x, B.y, B.w, B.h);
   set('.lamp', ox - W * .6, oy - H * .6, W * 2.2, H * 2.2);
   const L = (q, l, t, w, h) => { const e = document.querySelector('#wlight ' + q); Object.assign(e.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' }); };
-  for (const q of ['.vig', '.dark', '.glow', '.hot']) L(q, B.x, B.y, B.w, B.h);
+  for (const q of ['.lm', '.ld']) L(q, B.x, B.y, B.w, B.h);
   set('.fr.t', ox, oy, W, F, `polygon(0 0,100% 0,calc(100% - ${F}px) 100%,${F}px 100%)`);
   set('.fr.b', ox, B.y + B.h, W, F, `polygon(${F}px 0,calc(100% - ${F}px) 0,100% 100%,0 100%)`);
   set('.fr.l', ox, oy, F, H, `polygon(0 0,100% ${F}px,100% calc(100% - ${F}px),0 100%)`);
@@ -586,10 +573,14 @@ function lampElbow(l) {
   const L = LA * l.s, dx = l.hx - l.mx, dy = l.hy - l.my, d = Math.min(Math.hypot(dx, dy), L * 2 - 1) || 1, h = Math.sqrt(Math.max(L * L - d * d / 4, 0));
   const mx = l.mx + dx / 2, my = l.my + dy / 2, nx = -dy / d, ny = dx / d, B = S.board, cx = B.x + B.w / 2;
   const e1 = { x: mx + nx * h, y: my + ny * h }, e2 = { x: mx - nx * h, y: my - ny * h };
-  return Math.abs(e1.x - cx) > Math.abs(e2.x - cx) ? e1 : e2; // cotovelo para fora do quadro
+  // cotovelo atrás da cúpula (o braço chega na articulação por trás, nunca cruza a luz); empate: para fora do quadro
+  const ax = Math.cos(l.a), ay = Math.sin(l.a), b1 = (e1.x - l.hx) * ax + (e1.y - l.hy) * ay, b2 = (e2.x - l.hx) * ax + (e2.y - l.hy) * ay;
+  if (Math.abs(b1 - b2) > 40 * l.s) return b1 < b2 ? e1 : e2;
+  return Math.abs(e1.x - cx) > Math.abs(e2.x - cx) ? e1 : e2;
 }
 const LAMP_DEFS = `<defs><linearGradient id="lm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a4844"/><stop offset=".45" stop-color="#1e1d1b"/><stop offset="1" stop-color="#0a0a09"/></linearGradient>
-<radialGradient id="lb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffdf2"/><stop offset=".55" stop-color="#ffe7b8"/><stop offset="1" stop-color="#ffcf86" stop-opacity="0"/></radialGradient>
+<radialGradient id="lb" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#ffdca0"/><stop offset=".35" stop-color="#ffb866" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a40" stop-opacity="0"/></radialGradient>
+<clipPath id="lcone" clipPathUnits="userSpaceOnUse"><path d="M150,-92 L150,92 L700,420 L700,-420Z"/></clipPath>
 <filter id="lgl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="14"/></filter></defs>`;
 function lampSVG(l, n) {
   const s = l.s, e = lampElbow(l), f = v => Math.round(v * 10) / 10, deg = l.a * 180 / Math.PI, gl = clamp(.35 + .35 * l.i, .3, .95);
@@ -605,29 +596,18 @@ function lampSVG(l, n) {
 <path d="M-26,-26 Q-40,0 -26,26" fill="none" stroke="#5b5852" stroke-width="2"/>
 <path d="M18,${Math.cos(l.a) > 0 ? -34 : 34} L150,${Math.cos(l.a) > 0 ? -92 : 92}" stroke="#8a857c" stroke-width="2.5" opacity=".55"/>
 <circle cx="-8" cy="0" r="16" fill="#151514" stroke="#4a4844" stroke-width="2"/></g>
-<ellipse cx="190" cy="0" rx="120" ry="150" fill="url(#lb)" opacity="${gl.toFixed(2)}" filter="url(#lgl)" style="pointer-events:none"/>
+<g filter="url(#lgl)" style="pointer-events:none;mix-blend-mode:screen"><g clip-path="url(#lcone)"><rect x="150" y="-260" width="300" height="520" fill="url(#lb)" opacity="${gl.toFixed(2)}"/></g></g>
 <ellipse cx="152" cy="0" rx="18" ry="90" fill="#ffe9bd"/><ellipse cx="150" cy="0" rx="12" ry="70" fill="#fffef6" opacity="${clamp(.55 + .3 * l.i, .5, 1).toFixed(2)}"/>
 <ellipse cx="156" cy="0" rx="34" ry="100" fill="transparent" data-lamp="${n}" data-part="aim"/>
 </g></g>`;
 }
 function renderLamps() { // desenha as luminárias e os fachos (rápido: usado também durante o arraste)
-  const fx = $('#wfix'), bm = $('#wlight .beams'), B = S.board; if (!B) return;
-  if ((S.light || 'top') !== 'desk') { bm.innerHTML = ''; return; }
+  const fx = $('#wfix'), B = S.board; if (!B) return;
+  if ((S.light || 'top') !== 'desk') { paintLight(); shadeItems(); return; }
   const ls = lampList();
   let svg = fx.querySelector('svg.lamps'); if (!svg) { fx.innerHTML = '<svg class="lamps" width="1" height="1" style="left:0;top:0;overflow:visible"></svg>'; svg = fx.firstChild; }
   svg.innerHTML = LAMP_DEFS + ls.map(lampSVG).join('');
-  Object.assign(bm.style, { left: B.x + 'px', top: B.y + 'px', width: B.w + 'px', height: B.h + 'px' });
-  const D = Math.hypot(B.w, B.h);
-  let h = '';
-  ls.forEach(l => {
-    const o = lampOpening(l), R = D * (.42 + .3 * l.i), w = R * 1.25, ht = R * .95, cx = o.x - B.x + Math.cos(l.a) * w * .32, cy = o.y - B.y + Math.sin(l.a) * w * .32, deg = l.a * 180 / Math.PI;
-    const st = `left:${cx - w / 2}px;top:${cy - ht / 2}px;width:${w}px;height:${ht}px;transform:rotate(${deg}deg)`;
-    const k = clamp(l.i, .1, 1.8);
-    h += `<i class="bg" style="${st};background:radial-gradient(ellipse 50% 50% at 18% 50%,rgba(255,214,150,${Math.min(1, .75 * k).toFixed(2)}) 0,rgba(255,200,130,${(.38 * k).toFixed(2)}) 40%,rgba(255,200,130,${(.12 * k).toFixed(2)}) 70%,rgba(255,200,130,0) 100%)"></i>`;
-    h += `<i class="bh" style="${st};background:radial-gradient(ellipse 30% 34% at 18% 50%,rgba(255,214,150,${(.42 * k).toFixed(2)}),rgba(255,214,150,0) 100%),radial-gradient(ellipse 48% 46% at 30% 50%,rgba(255,200,140,${(.13 * k).toFixed(2)}),rgba(255,200,140,0) 100%)"></i>`;
-  });
-  bm.innerHTML = h;
-  shadeFrame();
+  paintLight(); shadeFrame(); shadeItems();
 }
 function renderFix() {
   const B = S.board, fx = $('#wfix'), Lm = S.light || 'top';
@@ -645,13 +625,109 @@ function renderFix() {
   renderLamps();
   if (want === 'top') { const bw = Math.min(W * .5, 1200 * s), bh = 22 * s; box(fx.firstChild, ox + W / 2 - bw / 2, oy - bh * .35, bw, bh); }
 }
-// fontes de luz pontuais (mundo) para o relevo da moldura e a sombra da moldura na cortiça
+/* ---------------- luz (v0.9) ----------------
+   Cada modo vira um "equipamento" de fontes com cone de borda dura e queda não linear (quase estoura perto da fonte,
+   cai rápido e depois devagar). paintLight calcula o mapa por pixel (baixa resolução, a tela suaviza) e pinta a cortiça
+   e tudo o que está sobre ela; a cor esquenta conforme a luz enfraquece (amarelo claro → laranja → marrom).
+   Fonte: { x,y = ápice; x1 = fim, se for luz em linha (tubo); ax,ay = eixo; cin,cout = cosseno do cone (miolo/borda);
+            I = intensidade; d0 = distância da queda; fx,fy = origem da queda (boca); near = começa a iluminar a partir daqui no eixo } */
+const DEG = Math.PI / 180;
+function lampScale() { const B = S.board, W = B.w + FRAME * 2, H = B.h + FRAME * 2; return clamp(Math.sqrt(W * H) / 1700, .75, 2.6); }
+function cone(half, soft) { return { cin: Math.cos((half - soft) * DEG), cout: Math.cos(half * DEG) }; }
+function lightRig() {
+  const B = S.board, F = FRAME, ox = B.x - F, oy = B.y - F, W = B.w + F * 2, H = B.h + F * 2, Lm = S.light || 'top', Dg = Math.hypot(B.w, B.h);
+  if (Lm === 'corner') {
+    // borda do cone: entra no alto (58% da largura) e desce deitada até a esquerda (42% da altura); a fonte fica nessa reta, fora do quadro, no alto à direita
+    const p1x = B.x + B.w * .58, p1y = B.y, p2x = B.x, p2y = B.y + B.h * .42;
+    let ux = p2x - p1x, uy = p2y - p1y; const ul = Math.hypot(ux, uy); ux /= ul; uy /= ul;
+    const sx = B.x + B.w * 1.05, t = (sx - p1x) / ux, sy = p1y + uy * t, half = 38, a0 = Math.atan2(uy, ux), aa = a0 + (a0 > Math.PI / 2 ? -1 : 1) * half * DEG;
+    return { amb: .34, vig: .32, Ls: [{ x: sx, y: sy, ax: Math.cos(aa), ay: Math.sin(aa), ...cone(half, 1.3), I: 3, d0: Dg * .36 }] };
+  }
+  if (Lm === 'desk') return { amb: .2, vig: .5, Ls: lampList().map(l => {
+    const ax = Math.cos(l.a), ay = Math.sin(l.a), back = 64 * l.s, o = lampOpening(l), k = l.i ?? 1;
+    return { x: l.hx - ax * back, y: l.hy - ay * back, ax, ay, ...cone(25, 1.6), near: LOPEN * l.s + back, fx: o.x, fy: o.y, I: 1.7 * k, d0: Dg * (.26 + .06 * k), spill: .1 };
+  }) };
+  if (Lm === 'flat') return { amb: 1, vig: 0, Ls: [{ x: ox + W / 2, y: oy - H * 1.6, ax: 0, ay: 1, cin: -1, cout: -2, I: .55, d0: Dg * 2 }] };
+  // Ceiling: tubo (luz em linha) no alto da moldura, cone para baixo
+  const s = lampScale(), bw = Math.min(W * .5, 1200 * s), bh = 22 * s;
+  return { amb: .26, vig: .45, Ls: [{ x: ox + W / 2 - bw / 2 + 8 * s, x1: ox + W / 2 + bw / 2 - 8 * s, y: oy + bh * .65, ax: 0, ay: 1, ...cone(40, 4.5), I: 2.05, d0: Dg * .3 }] };
+}
+function lightE(L, px, py) { // luz que a fonte L entrega no ponto
+  let sx = L.x; if (L.x1 != null) sx = px < L.x ? L.x : px > L.x1 ? L.x1 : px;
+  const dx = px - sx, dy = py - L.y, d = Math.hypot(dx, dy) || 1e-6, c = (dx * L.ax + dy * L.ay) / d;
+  if (L.near && dx * L.ax + dy * L.ay < L.near) return 0; // nada atrás da boca
+  let k = c >= L.cin ? 1 : c <= L.cout ? 0 : (c - L.cout) / (L.cin - L.cout);
+  k = k * k * (3 - 2 * k);
+  if (L.spill && c > L.cout - .35) k += L.spill * Math.min(1, (c - L.cout + .35) / .35) * (1 - k);
+  if (!k) return 0;
+  const fd = L.fx != null ? Math.hypot(px - L.fx, py - L.fy) : d, q = fd / L.d0;
+  return L.I * k / (1 + q * q);
+}
+// cor da luz conforme a força: forte = branco quente, fraca = laranja queimado (ganho por canal; > 1 estoura)
+const LTINT = [[0, 1, .58, .38], [.35, 1, .62, .4], [.6, 1, .7, .45], [.9, 1, .82, .6], [1.3, 1, .93, .8], [2, 1, .99, .92], [9, 1, 1, .96]];
+function lightTint(E) { let i = 1; while (E > LTINT[i][0]) i++; const a = LTINT[i - 1], b = LTINT[i], t = (E - a[0]) / (b[0] - a[0]); return [1, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t]; }
+const LRES = 440, LRES_DRAG = 170; let lightKey = '', lightLater = 0;
+function paintLight() {
+  const B = S.board, Lm = S.light || 'top'; if (!B) return;
+  // arrastando luminária: mapa em resolução baixa (rápido) e o mapa fino logo depois que o movimento para
+  const quick = !!(act && (act.k === 'lamp' || act.k === 'board')), res = quick ? LRES_DRAG : LRES;
+  clearTimeout(lightLater); if (quick) lightLater = setTimeout(paintLight, 140);
+  const key = [Lm, res, B.x, B.y, B.w, B.h, Lm === 'desk' ? JSON.stringify(lampList()) : ''].join('|');
+  if (key === lightKey) return; lightKey = key;
+  const cm = $('#wlight .lm'), cd = $('#wlight .ld');
+  if (Lm === 'flat') return;
+  const k = res / Math.max(B.w, B.h), w = Math.max(2, Math.round(B.w * k)), h = Math.max(2, Math.round(B.h * k));
+  for (const c of [cm, cd]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const R = lightRig(), Ls = R.Ls, xm = cm.getContext('2d'), xd = cd.getContext('2d'), im = xm.createImageData(w, h), id = xd.createImageData(w, h), pm = im.data, pd = id.data;
+  // tabela E -> ganho por canal (rápido)
+  const N = 1024, EMAX = 4, LUT = new Float32Array(N * 3);
+  for (let n = 0; n < N; n++) { const E = n / (N - 1) * EMAX, t = lightTint(E); LUT[n * 3] = E * t[0]; LUT[n * 3 + 1] = E * t[1]; LUT[n * 3 + 2] = E * t[2]; }
+  for (let j = 0; j < h; j++) {
+    const py = B.y + (j + .5) / k, vy = (py - B.y) / B.h * 2 - 1;
+    for (let i = 0; i < w; i++) {
+      const px = B.x + (i + .5) / k, vx = (px - B.x) / B.w * 2 - 1;
+      let E = R.amb * (1 - R.vig * (vx * vx + vy * vy) * .5);
+      for (let n = 0; n < Ls.length; n++) E += lightE(Ls[n], px, py);
+      const li = Math.min(N - 1, Math.round(E / EMAX * (N - 1))) * 3, o = (j * w + i) * 4, dz = Math.random() - .5;
+      for (let c = 0; c < 3; c++) {
+        const g = LUT[li + c];
+        pm[o + c] = Math.min(255, g * 255 + dz);
+        pd[o + c] = g > 1 ? (1 - 1 / g) * 255 + dz : 0;
+      }
+      pm[o + 3] = pd[o + 3] = 255;
+    }
+  }
+  xm.putImageData(im, 0, 0); xd.putImageData(id, 0, 0);
+}
+// fontes pontuais (mundo) para o relevo da moldura e a sombra da moldura na cortiça
 function lightSources() {
-  const B = S.board, F = FRAME, ox = B.x - F, oy = B.y - F, W = B.w + F * 2, H = B.h + F * 2, Lm = S.light || 'top';
-  if (Lm === 'corner') return [{ x: ox + W * 1.25, y: oy - H * .45, w: 1.15 }];
-  if (Lm === 'desk') return lampList().map(l => { const o = lampOpening(l); return { x: o.x, y: o.y, w: .8 + .45 * (l.i ?? 1) }; });
-  if (Lm === 'flat') return [{ x: ox + W / 2, y: oy - H * 1.6, w: .55 }];
-  return [{ x: ox + W / 2, y: oy - H * .08, w: 1.05 }];
+  return lightRig().Ls.map(L => ({ x: L.fx ?? (L.x1 != null ? (L.x + L.x1) / 2 : L.x), y: L.fy ?? L.y, w: Math.min(1.25, .5 + L.I * .32) }));
+}
+/* sombra dos itens segue a luz: cada item recebe o deslocamento da sombra (--shx/--shy) na direção oposta à fonte que mais o ilumina,
+   mais longa quanto mais longe e mais rasante. Preferência local (menu > Shadows): Light ou Fixed (o desenho antigo). */
+const SHADOWS = [{ v: 'light', label: 'Follow light' }, { v: 'fixed', label: 'Fixed' }];
+function shadowMode() { try { return localStorage.getItem('madboard.shadows') || 'light'; } catch (e) { return 'light'; } }
+function setShadowMode(v) { try { localStorage.setItem('madboard.shadows', v); } catch (e) { } shadeItems(true); toast('Shadows: ' + SHADOWS.find(x => x.v === v).label); }
+function shadeItems(force) {
+  const B = S.board; if (!B) return;
+  const fixed = shadowMode() === 'fixed' || (S.light || 'top') === 'flat';
+  const R = fixed ? null : lightRig(), Dg = Math.hypot(B.w, B.h);
+  for (const it of S.items) {
+    const el = EL.get(it.id); if (!el || it.t === 'sec') continue;
+    if (fixed) { if (el._sh || force) { el.style.removeProperty('--shx'); el.style.removeProperty('--shy'); el.style.removeProperty('--shb'); el.style.removeProperty('--shs'); el.style.removeProperty('--sha'); el._sh = ''; } continue; }
+    const cx = it.x + it.w / 2, cy = it.y + it.h / 2;
+    let vx = 0, vy = 0, et = 0;
+    for (const L of R.Ls) {
+      const e = lightE(L, cx, cy); if (e <= 0) continue;
+      const sx = L.fx ?? (L.x1 != null ? clamp(cx, L.x, L.x1) : L.x), sy = L.fy ?? L.y, dx = cx - sx, dy = cy - sy, d = Math.hypot(dx, dy) || 1;
+      const len = clamp(8 + 34 * d / Dg, 8, 40); vx += dx / d * len * e; vy += dy / d * len * e; et += e;
+    }
+    let shx = 0, shy = 6, shb = 16;
+    if (et > .05) { shx = vx / et; shy = vy / et; const m = Math.hypot(shx, shy); shb = 6 + m * .28; }
+    const v = `${shx.toFixed(1)}|${shy.toFixed(1)}`;
+    if (el._sh === v && !force) continue; el._sh = v;
+    el.style.setProperty('--shx', shx.toFixed(1) + 'px'); el.style.setProperty('--shy', shy.toFixed(1) + 'px'); el.style.setProperty('--shb', shb.toFixed(1) + 'px'); el.style.setProperty('--shs', '-3px'); el.style.setProperty('--sha', '.78');
+  }
 }
 function shadeFrame() {
   const B = S.board; if (!B) return;
@@ -825,7 +901,7 @@ function render() {
   }
   for (const [id, el] of EL) if (!seen.has(id)) { el.remove(); EL.delete(id); }
   measureTexts();
-  growBoard(); renderBoard(); renderFix();
+  growBoard(); renderBoard(); renderFix(); shadeItems();
   renderPins();
   renderStrings();
   renderSel();
@@ -1606,6 +1682,7 @@ $('#mark').onclick = e => {
     { label: 'Zoom to fit', k: '⇧1', fn: () => fitBoard() },
     { label: 'Show whole board', fn: fitBoard },
     { label: 'Light', choices: LIGHTS, cur: S.light || 'top', fn: setLight },
+    { label: 'Shadows', choices: SHADOWS, cur: shadowMode(), fn: setShadowMode },
     { label: 'Shortcuts and help', k: '?', fn: () => $('#help').classList.add('show') },
   ]);
 };
@@ -1624,7 +1701,8 @@ function openCtx(x, y) {
       { label: 'Select all', k: K('Ctrl A'), fn: selectAll, disabled: !S.items.length },
       { label: 'Zoom to fit', k: '⇧1', fn: fitBoard }, '-',
       { label: 'Fit board to content', fn: fitBoardToContent, disabled: !S.items.length },
-      { label: 'Light', choices: LIGHTS, cur: S.light || 'top', fn: setLight });
+      { label: 'Light', choices: LIGHTS, cur: S.light || 'top', fn: setLight },
+      { label: 'Shadows', choices: SHADOWS, cur: shadowMode(), fn: setShadowMode });
   } else {
     if (one && one.t === 'img') items.push({ label: 'Copy image', fn: () => copyImage(one) });
     if (one && one.t === 'embed') {
