@@ -26,11 +26,11 @@ var ARTIGOS = [
       <p>Most of an audio program is buttons. HiddenDAW hides all of them and leaves the part I like to look at: the clips, the waveforms and the playhead running through them. There's a real song inside, already cut, and you can edit it.</p>
       <div class="baixar" data-cta="link"><a href="/lab/HiddenDAW/" target="_blank" rel="noopener">Open HiddenDAW<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
       <h3>What it does</h3>
-      <ul><li><strong>Plays</strong> — the board follows the playhead, and the mouse cursor hides while the song runs</li><li><strong>Moves like a canvas</strong> — zoom with the wheel, drag with the wheel button</li><li><strong>Edits</strong> — cut, join, move, trim, fade, change the volume and rename clips, with undo</li></ul>
+      <ul><li><strong>Plays</strong> — the board follows the playhead, and the mouse cursor hides while the song runs</li><li><strong>Moves like a canvas</strong> — zoom with the wheel, drag with the wheel button</li><li><strong>Edits</strong> — cut, join, move, trim, fade, change the volume and rename clips, with undo</li><li><strong>Exports video</strong> — the whole song as an MP4 with sound, up to 4K, wide, square or vertical</li><li><strong>Takes your music</strong> — import your own stems, or an XML from Premiere or DaVinci Resolve</li><li><strong>Changes clothes</strong> — track styles, backgrounds, and a highlight on whatever is playing</li></ul>
       <h3>How to use</h3>
-      <p>Best on a computer with a mouse. Press <code>Space</code> to play, <code>F</code> to see the whole song, <code>C</code> for the blade and <code>H</code> for every shortcut.</p>
+      <p>Best on a computer with a mouse. Press <code>Space</code> to play, <code>F</code> to see the whole song, <code>C</code> for the blade and <code>H</code> for every shortcut. The menu is hidden in the top left corner: move the mouse there.</p>
       <h3>Good to know</h3>
-      <ul><li>It only plays the song that comes with it, for now.</li><li>Your edits stay in your browser. To go back to my cut, press <code>H</code> and click <em>Restore original cut</em>.</li><li>There's no export yet.</li></ul>
+      <ul><li>Your edits and your files stay in your browser. To go back to my song, press <code>H</code> and click <em>Restore original song</em>.</li><li>Video export needs Chrome or Edge on a computer.</li></ul>
     `
   },
 
@@ -41,14 +41,14 @@ var ARTIGOS = [
     data: "2026-12-22",
     ext: "DAW",
     capa: "../media/lab/jalapeno.jpg",
-    resumo: "A make-believe recording studio in the browser. It looks like the software big studios use, and it actually plays.",
+    resumo: "A recording studio in the browser. It looks like the software big studios use, and it actually records.",
     corpo: `
-      <p>I needed a professional-looking multitrack session on screen without opening a real one. Jalapeno Studio is that: a fictional audio workstation with a real song loaded, stem by stem.</p>
+      <p>I needed a professional-looking multitrack session on screen without opening a real one. Jalapeno Studio started as that, a fictional audio workstation with a real song loaded, stem by stem. Then the buttons started working.</p>
       <div class="baixar" data-cta="link"><a href="/lab/jalapeno/" target="_blank" rel="noopener">Open Jalapeno Studio<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
       <h3>What works</h3>
-      <ul><li><strong>The mix</strong> — faders, pan, mute, solo and EQ change what you hear, and the meters follow the audio</li><li><strong>The timeline</strong> — move, trim, split and duplicate clips, with undo</li><li><strong>The names</strong> — double-click a track, a clip or the session title to rename it</li></ul>
-      <h3>What's just for show</h3>
-      <ul><li>Recording draws a new take on screen, but it never touches your microphone</li><li>Bounce runs a progress bar and saves nothing</li></ul>
+      <ul><li><strong>The mix</strong> — faders, pan, mute, solo and EQ change what you hear, and the meters follow the audio</li><li><strong>The timeline</strong> — move, trim, split and duplicate clips, with undo</li><li><strong>The names</strong> — double-click a track, a clip or the session title to rename it</li><li><strong>Recording</strong> — from your microphone or audio interface, on any track, with a count-in</li><li><strong>Import</strong> — your own audio files, or an XML from Premiere or DaVinci Resolve</li><li><strong>Bounce</strong> — saves the mix as a WAV</li></ul>
+      <h3>Good to know</h3>
+      <ul><li>Your recordings and files stay in your browser. Nothing is uploaded.</li><li>Use headphones when you record.</li><li>The CPU and disk meters are just for show.</li></ul>
       <h3>How to use</h3>
       <p>Best on a computer. Press <code>Space</code> to play, <code>R</code> then <code>Space</code> to record, and <code>F1</code>, <code>F2</code>, <code>F3</code> to switch views.</p>
     `
