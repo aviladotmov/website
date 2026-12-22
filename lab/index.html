@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Lab — avila.mov
-  v0.9.0 · build 015 · 2026-12-22
+  v0.9.1 · build 016 · 2026-12-22
   André Ávila · avila.mov
 -->
 <html lang="pt-BR">
@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lab • André Ávila</title>
 <meta name="description" content="Tools, presets, plugins, LUTs and experiments by André Ávila — editor & motion designer.">
-<link rel="preload" as="image" href="../media/poster-novo.jpg">
+<link rel="preload" as="image" href="../media/lab/banner.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;1,700&display=swap" rel="stylesheet">
 <style>
@@ -44,8 +44,8 @@ header a{opacity:.75;transition:opacity .2s}header a:hover,header a.on{opacity:1
 #vid.on{opacity:.9}
 .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.8) 0%,rgba(0,0,0,.3) 60%,rgba(0,0,0,.15) 100%)}
 .hero-in{position:relative;z-index:2;width:100%;display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
-.kicker{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:var(--mute)}
-.hero h1{margin:0;font-size:clamp(56px,8vw,128px);line-height:.8;font-weight:700;font-style:italic;letter-spacing:-.04em}
+.kicker{margin:0;white-space:nowrap;font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:var(--mute)}
+.hero h1{margin:0;font-size:128px;line-height:.8;font-weight:700;font-style:italic;letter-spacing:-.04em}
 .hero .desc{margin:0;max-width:380px;font-size:clamp(14px,1.2vw,17px);line-height:1.4;color:rgba(255,255,255,.88)}
 .hero .stats{margin:12px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}
 
@@ -184,7 +184,9 @@ footer .ver{opacity:.5}
 @media(max-width:700px){
   header{padding:0 16px;grid-template-columns:1fr auto}header nav{gap:14px;font-size:12px}header .soc{display:none}
   .hero-wrap{padding:16px 18px 0}
-  .hero{padding:0 20px 22px;min-height:240px}
+  .hero{padding:72px 20px 22px;min-height:240px}
+  .hero .kicker{color:rgba(255,255,255,.88)}
+  .shade{background:linear-gradient(to top,rgba(0,0,0,.85) 0%,rgba(0,0,0,.55) 65%,rgba(0,0,0,.2) 100%)}
   .lab{padding:36px 18px 72px}
   .lista .item{grid-template-columns:auto 1fr;gap:14px;align-items:start}
   .lista .item .capa{width:112px}
@@ -202,7 +204,7 @@ footer .ver{opacity:.5}
     })(window, document, "clarity", "script", "z9947arw03");
 </script>
 <script>
-  const APP = { name: 'Lab — avila.mov', version: '0.9.0', build: 15, date: '2026-12-22' };
+  const APP = { name: 'Lab — avila.mov', version: '0.9.1', build: 16, date: '2026-12-22' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 </head>
@@ -224,7 +226,7 @@ footer .ver{opacity:.5}
   <div class="ph"></div><video id="vid" muted loop playsinline autoplay></video>
   <div class="shade"></div><canvas class="tex"></canvas>
   <div class="hero-in">
-    <div><p class="kicker">avila.mov / lab</p><h1>LAB</h1></div>
+    <div><h1>LAB</h1><p class="kicker">Let’s create something cool :)</p></div>
     <div>
       <p class="desc">Tools, presets, plugins, LUTs and experiments I build along the way. Free to download — use them on your own projects.</p>
       <p class="stats" id="stats"></p>
@@ -270,8 +272,8 @@ document.write('<script src="lab-artigos.js?t=' + Math.floor(Date.now() / 60000)
 <script>
 // ===== CONFIGURAÇÃO: edite só esta parte =====
 var LOGO_SRC      = "../media/logo.png";          // "../" = pasta media/ na raiz do site
-var BANNER_POSTER = "../media/poster-novo.jpg";     // imagem parada que aparece antes do vídeo começar (1º frame do vídeo, exportado em JPG)
-var BANNER_VIDEO  = "../media/bannerHB.mp4";     // vídeo de fundo do banner (deixe "" para usar só a imagem)
+var BANNER_POSTER = "../media/lab/banner.jpg";     // imagem parada que aparece antes do vídeo começar (1º frame do vídeo, exportado em JPG)
+var BANNER_VIDEO  = "../media/lab/banner.mp4";     // vídeo de fundo do banner (deixe "" para usar só a imagem)
 var TEX_PERIOD    = 2;
 
 // NEWSLETTER (Kit): endereço do formulário "Lab – avila.mov" no Kit.
