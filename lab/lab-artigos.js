@@ -132,8 +132,8 @@ var ARTIGOS = [
   },
 
   {
-    slug: "chipotle-studio",
-    titulo: "Chipotle Studio",
+    slug: "jalapeno-studio",
+    titulo: "Jalapeno Studio",
     tipo: "Software",
     data: "2026-12-22",
     ativo: false,
@@ -141,8 +141,8 @@ var ARTIGOS = [
     capa: "",
     resumo: "A make-believe recording studio in the browser. It looks like the software big studios use, and it actually plays.",
     corpo: `
-      <p>I needed a professional-looking multitrack session on screen without opening a real one. Chipotle Studio is that: a fictional audio workstation with a real song loaded, stem by stem.</p>
-      <div class="baixar" data-cta="link"><a href="/lab/ChipotleStudio/" target="_blank" rel="noopener">Open Chipotle Studio<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      <p>I needed a professional-looking multitrack session on screen without opening a real one. Jalapeno Studio is that: a fictional audio workstation with a real song loaded, stem by stem.</p>
+      <div class="baixar" data-cta="link"><a href="/JalapenoStudio/" target="_blank" rel="noopener">Open Jalapeno Studio<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
       <h3>What works</h3>
       <ul><li><strong>The mix</strong> — faders, pan, mute, solo and EQ change what you hear, and the meters follow the audio</li><li><strong>The timeline</strong> — move, trim, split and duplicate clips, with undo</li><li><strong>The names</strong> — double-click a track, a clip or the session title to rename it</li></ul>
       <h3>What's just for show</h3>
