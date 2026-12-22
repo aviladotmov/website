@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Lab — avila.mov
-  v0.8.3 · build 012 · 2026-12-22
+  v0.8.4 · build 013 · 2026-12-22
   André Ávila · avila.mov
 -->
 <html lang="pt-BR">
@@ -82,6 +82,9 @@ header a{opacity:.75;transition:opacity .2s}header a:hover,header a.on{opacity:1
 .play{position:absolute;left:50%;top:50%;z-index:3;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;background:var(--white);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 40px rgba(0,0,0,.45);transition:transform .2s}
 .play svg{width:32px;height:32px;fill:var(--black);margin-left:5px}
 .capa-video:hover .play{transform:scale(1.08)}
+/* a capa do Animov já tem o play no desenho: esconde o do site (volta com o foco do teclado); a capa inteira continua clicável */
+.capa[style*="animov.jpg"] .temvideo{display:none}
+.capa[style*="animov.jpg"] .play:not(:focus-visible){opacity:0}
 .capa iframe,.capa video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:4}
 .capa.tocando{background-image:none!important}
 .temvideo{position:absolute;left:10px;bottom:10px;z-index:2;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.7);display:grid;place-items:center}
@@ -199,7 +202,7 @@ footer .ver{opacity:.5}
     })(window, document, "clarity", "script", "z9947arw03");
 </script>
 <script>
-  const APP = { name: 'Lab — avila.mov', version: '0.8.3', build: 12, date: '2026-12-22' };
+  const APP = { name: 'Lab — avila.mov', version: '0.8.4', build: 13, date: '2026-12-22' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 </head>
