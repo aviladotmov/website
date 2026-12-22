@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Lab — avila.mov
-  v0.8.2 · build 011 · 2026-11-21
+  v0.8.3 · build 012 · 2026-12-22
   André Ávila · avila.mov
 -->
 <html lang="pt-BR">
@@ -199,7 +199,7 @@ footer .ver{opacity:.5}
     })(window, document, "clarity", "script", "z9947arw03");
 </script>
 <script>
-  const APP = { name: 'Lab — avila.mov', version: '0.8.2', build: 11, date: '2026-11-21' };
+  const APP = { name: 'Lab — avila.mov', version: '0.8.3', build: 12, date: '2026-12-22' };
   console.log(`${APP.name} v${APP.version} (b${APP.build})`);
 </script>
 </head>
@@ -260,7 +260,10 @@ footer .ver{opacity:.5}
 <a class="top" href="#top" aria-label="Voltar ao topo">↑</a>
 
 <!-- Os artigos ficam neste arquivo separado. Para publicar, você só mexe nele. -->
-<script src="lab-artigos.js"></script>
+<script>
+// o número no fim muda a cada minuto: o navegador nunca reaproveita uma lista antiga guardada
+document.write('<script src="lab-artigos.js?t=' + Math.floor(Date.now() / 60000) + '"><\/script>');
+</script>
 <script>
 // ===== CONFIGURAÇÃO: edite só esta parte =====
 var LOGO_SRC      = "../media/logo.png";          // "../" = pasta media/ na raiz do site

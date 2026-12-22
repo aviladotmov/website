@@ -15,23 +15,42 @@ var LAB_DATA = { build: 12, salvo: "2026-11-21", editor: "0.5.0" };
 var ARTIGOS = [
 
   {
-    slug: "chipotle-studio",
-    titulo: "Chipotle Studio",
+    slug: "madboard",
+    titulo: "MadBoard",
     tipo: "Software",
-    data: "2026-12-22",
-    ativo: false,
-    ext: "DAW",
+    data: "2026-12-21",
+    ext: ".madb",
     capa: "",
-    resumo: "A make-believe recording studio in the browser. It looks like the software big studios use, and it actually plays.",
+    resumo: "A cork board for references. Paste anything, pin it, tie it together with string.",
     corpo: `
-      <p>I needed a professional-looking multitrack session on screen without opening a real one. Chipotle Studio is that: a fictional audio workstation with a real song loaded, stem by stem.</p>
-      <div class="baixar" data-cta="link"><a href="/lab/ChipotleStudio/" target="_blank" rel="noopener">Open Chipotle Studio<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
-      <h3>What works</h3>
-      <ul><li><strong>The mix</strong> — faders, pan, mute, solo and EQ change what you hear, and the meters follow the audio</li><li><strong>The timeline</strong> — move, trim, split and duplicate clips, with undo</li><li><strong>The names</strong> — double-click a track, a clip or the session title to rename it</li></ul>
-      <h3>What's just for show</h3>
-      <ul><li>Recording draws a new take on screen, but it never touches your microphone</li><li>Bounce runs a progress bar and saves nothing</li></ul>
+      <p>MadBoard is the board I wanted for the moment an idea clicks and everything starts connecting. Paste images, GIFs, videos, links, colors and text, pin them to the cork and tie them together with red string.</p>
+      <div class="baixar" data-cta="link"><a href="/lab/madboard" target="_blank" rel="noopener">Open MadBoard<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      <h3>What it does</h3>
+      <ul><li><strong>Ctrl+V anything</strong> — images, animated GIFs, videos, YouTube and Vimeo links, colors, text</li><li><strong>Pins, string, sticky notes</strong> and hand-drawn circles to mark what matters</li><li><strong>Lights</strong> — ceiling lamp, corner light, desk lamps or neutral</li><li><strong>Your files, on your computer</strong> — boards save as a single <code>.madb</code> file with all the media inside</li></ul>
       <h3>How to use</h3>
-      <p>Best on a computer. Press <code>Space</code> to play, <code>R</code> then <code>Space</code> to record, and <code>F1</code>, <code>F2</code>, <code>F3</code> to switch views.</p>
+      <p>Runs in the browser, nothing to install. Drop files in, paste from anywhere, press <code>?</code> for the shortcuts.</p>
+      <h3>Good to know</h3>
+      <ul><li>Nothing is uploaded: your boards stay on your computer.</li><li>Works best in Google Chrome, which can save straight to the same file.</li><li>Some sites block GIF copying and you get a still frame. Dragging the GIF from the page usually keeps the animation.</li><li>It's still in development, so save your boards often.</li></ul>
+    `
+  },
+
+  {
+    slug: "gravittas",
+    titulo: "Gravittas — 2D physics for After Effects",
+    tipo: "Plugin",
+    data: "2026-12-12",
+    ext: ".zxp",
+    capa: "",
+    resumo: "Free 2D physics for After Effects. Objects fall and collide, and the result becomes Position and Rotation keyframes.",
+    corpo: `
+      <p>Click <strong>Read comp</strong>, mark layers as <strong>Fall</strong> or <strong>Fixed</strong>, set gravity and wind, preview it live in the panel and click <strong>Apply keyframes</strong> to turn the result into regular keyframes. One undo reverts everything.</p>
+      <h3>What it handles</h3>
+      <ul><li>Text layers collide using the real letter outlines</li><li>Images with transparency, precomps and masked layers collide using their visible shape</li><li>Animated Fixed layers push falling objects</li><li>Materials (Metal, Paper, Plastic), staggered starts and “start on hit”</li></ul>
+      <h3>Install</h3>
+      <ol><li>Close After Effects.</li><li>Open the <code>.zxp</code> with a ZXP installer, such as the free <a href="https://aescripts.com/learn/zxp-installer/" target="_blank" rel="noopener">ZXP/UXP Installer</a> by aescripts.</li><li>In After Effects: <em>Window → Extensions → Gravittas</em>.</li></ol>
+      <h3>Good to know</h3>
+      <ul><li>Made for After Effects 2026 and 2027, Windows and macOS.</li><li>Physics is 2D (X/Y); on 3D layers Z is kept.</li><li>A layer with a parent can't fall, but it can be Fixed.</li><li>Free to use, including in paid work. Selling, modifying or redistributing it is not allowed.</li><li>Physics by Planck.js (MIT).</li></ul>
+      <div class="baixar" data-cta="download"><a href="https://github.com/aviladotmov/downloads-site/raw/main/plugins/gravittas_v0.18.0_b028.zxp" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .zxp</a><span>After Effects 2026+ • v0.18.0 • 116 KB • free</span></div>
     `
   },
 
@@ -39,7 +58,7 @@ var ARTIGOS = [
     slug: "varstroke",
     titulo: "VarStroke — variable width stroke for After Effects",
     tipo: "Plugin",
-    data: "2026-12-22",
+    data: "2026-11-28",
     ext: ".aex",
     capa: "",
     resumo: "Illustrator's Width Tool, but animated. Shape the thickness of a stroke right in the comp. Currently in beta.",
@@ -53,51 +72,13 @@ var ARTIGOS = [
   },
 
   {
-    slug: "madboard",
-    titulo: "MadBoard",
-    tipo: "Software",
-    data: "2026-12-21",
-    ext: ".madb",
-    capa: "",
-    resumo: "A cork board for references. Paste anything, pin it, tie it together with string.",
-    corpo: `
-      <p>MadBoard is the board I wanted for the moment an idea clicks and everything starts connecting. Paste images, GIFs, videos, links, colors and text, pin them to the cork and tie them together with red string.</p>
-      <div class="baixar" data-cta="link"><a href="/lab/madboard" target="_blank" rel="noopener">Open MadBoard<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
-      <h3>What it does</h3>
-      <ul><li><strong>Ctrl+V anything</strong> — images, animated GIFs (it fetches the original file), videos, YouTube and Vimeo links, colors, text</li><li><strong>Pins, string, sticky notes</strong> and hand-drawn circles to mark what matters</li><li><strong>Lights</strong> — ceiling lamp, corner light, desk lamps or neutral</li><li><strong>Your files, on your computer</strong> — boards save as a single <code>.madb</code> file with all the media inside</li></ul>
-      <h3>How to use</h3>
-      <p>Runs in the browser, nothing to install. Drop files in, paste from anywhere, press <code>?</code> for the shortcuts.</p>
-    `
-  },
-
-  {
-    slug: "gravittas",
-    titulo: "Gravittas — 2D physics for After Effects",
-    tipo: "Plugin",
-    data: "2026-12-12",
-    ext: ".zxp",
-    capa: "",
-    resumo: "Free 2D physics for After Effects. Objects fall and collide, and the result becomes Position and Rotation keyframes.",
-    corpo: `
-      <p>Mark layers as <strong>Fall</strong> or <strong>Fixed</strong>, set gravity and wind, preview it live in the panel and bake the result into regular keyframes. One undo reverts everything.</p>
-      <h3>What it handles</h3>
-      <ul><li>Text layers collide using the real letter outlines</li><li>Images with transparency, precomps and masked layers collide using their visible shape</li><li>Animated Fixed layers push falling objects</li><li>Materials (Metal, Paper, Plastic), staggered starts and “start on hit”</li></ul>
-      <h3>Install</h3>
-      <ol><li>Close After Effects.</li><li>Open the <code>.zxp</code> with a ZXP installer, such as the free <a href="https://aescripts.com/learn/zxp-installer/" target="_blank" rel="noopener">ZXP/UXP Installer</a> by aescripts.</li><li>In After Effects: <em>Window → Extensions → Gravittas</em>.</li></ol>
-      <h3>Good to know</h3>
-      <ul><li>Physics is 2D (X/Y); on 3D layers Z is kept.</li><li>Free to use, including in paid work. Selling, modifying or redistributing it is not allowed.</li><li>Physics by Planck.js (MIT).</li></ul>
-      <div class="baixar" data-cta="download"><a href="https://github.com/aviladotmov/downloads-site/raw/main/plugins/gravittas_v0.18.0_b028.zxp" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .zxp</a><span>After Effects 2026+ • v0.18.0 • 116 KB • free</span></div>
-    `
-  },
-
-  {
     slug: "scale-composition",
     titulo: "Scale Composition — now with layer styles",
     tipo: "Script",
     data: "2026-11-21",
     ext: ".jsx",
     capa: "",
-    resumo: "Adobe's Scale Composition script, fixed so strokes, shadows and glows from layer styles scale with the comp.",
+    resumo: "Adobe's Scale Composition script, extended so strokes, shadows and glows from layer styles scale with the comp.",
     corpo: `
       <p>After Effects ships with a script that scales a whole comp — but layer styles don't follow. Scale a 1080p comp to 4K and every stroke, drop shadow and glow stays the same pixel size, so the design falls apart.</p>
       <p>This version does everything the original does (comp size, every layer, camera zoom) and also multiplies the pixel values of the layer styles by the same factor.</p>
@@ -109,7 +90,7 @@ var ARTIGOS = [
       <p>To keep it as a dockable panel, copy the file into the <code>Scripts/ScriptUI Panels</code> folder of After Effects and open it from the <em>Window</em> menu.</p>
       <h3>Good to know</h3>
       <ul><li>Properties driven by expressions are skipped — the panel tells you how many.</li><li>If a value would go past the limit After Effects accepts (e.g. Stroke Size below 1 px), it stays at the limit.</li><li>Based on Adobe's native <em>Scale Composition.jsx</em>.</li></ul>
-      <div class="baixar" data-cta="download"><a href="https://github.com/aviladotmov/downloads-site/blob/main/scripts/scale-composition.jsx" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .jsx</a><span>After Effects • 12 KB • free</span></div>
+      <div class="baixar" data-cta="download"><a href="https://github.com/aviladotmov/downloads-site/raw/main/scripts/scale-composition.jsx" download target="_blank" rel="noopener"><svg class="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download .jsx</a><span>After Effects • v1.0.1 • 12 KB • free</span></div>
     `
   },
 
@@ -139,7 +120,7 @@ var ARTIGOS = [
     ext: ".animov",
     capa: "",
     capaVideo: "https://vimeo.com/1248240420/e4118c0759?share=copy",
-    resumo: "A new suite \"narrative first\"",
+    resumo: "Build the story before the edit: from storyboard to animatic, in your browser.",
     corpo: `
       <p>Animov Studio is where I build the story before the edit. It takes you from storyboard to animatic: put the frames in order, set the timing, record a guide voice-over and watch the film before producing it.</p>
       <div class="baixar" data-cta="link"><a href="/lab/anima/" target="_blank" rel="noopener">Open Animov Studio<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
@@ -147,6 +128,27 @@ var ARTIGOS = [
       <ul><li><strong>Storyboard</strong> — paste images and GIFs, keep several versions of each scene, or import a PDF, PowerPoint or Keynote</li><li><strong>Animatic</strong> — time the scenes on a timeline with audio, and record a guide voice-over while the film plays</li><li><strong>Script</strong> — paste it in and get one card per row</li><li><strong>Export</strong> — a storyboard PDF for approval, an MP4, or an XML to keep editing in Premiere or DaVinci</li></ul>
       <h3>Good to know</h3>
       <ul><li>Runs in the browser and works best in Google Chrome.</li><li>Nothing is uploaded: your files stay on your computer, and projects save as a single <code>.animov</code> file. Videos and files over 40 MB are linked, not copied into it.</li><li>It's in beta, so back up your files.</li></ul>
+    `
+  },
+
+  {
+    slug: "chipotle-studio",
+    titulo: "Chipotle Studio",
+    tipo: "Software",
+    data: "2026-12-22",
+    ativo: false,
+    ext: "DAW",
+    capa: "",
+    resumo: "A make-believe recording studio in the browser. It looks like the software big studios use, and it actually plays.",
+    corpo: `
+      <p>I needed a professional-looking multitrack session on screen without opening a real one. Chipotle Studio is that: a fictional audio workstation with a real song loaded, stem by stem.</p>
+      <div class="baixar" data-cta="link"><a href="/lab/ChipotleStudio/" target="_blank" rel="noopener">Open Chipotle Studio<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      <h3>What works</h3>
+      <ul><li><strong>The mix</strong> — faders, pan, mute, solo and EQ change what you hear, and the meters follow the audio</li><li><strong>The timeline</strong> — move, trim, split and duplicate clips, with undo</li><li><strong>The names</strong> — double-click a track, a clip or the session title to rename it</li></ul>
+      <h3>What's just for show</h3>
+      <ul><li>Recording draws a new take on screen, but it never touches your microphone</li><li>Bounce runs a progress bar and saves nothing</li></ul>
+      <h3>How to use</h3>
+      <p>Best on a computer. Press <code>Space</code> to play, <code>R</code> then <code>Space</code> to record, and <code>F1</code>, <code>F2</code>, <code>F3</code> to switch views.</p>
     `
   },
 
