@@ -20,7 +20,7 @@ var ARTIGOS = [
     tipo: "Software",
     data: "2026-12-21",
     ext: ".madb",
-    capa: "",
+    capa: "../media/lab/madboard.jpg",
     resumo: "A cork board for references. Paste anything, pin it, tie it together with string.",
     corpo: `
       <p>MadBoard is the board I wanted for the moment an idea clicks and everything starts connecting. Paste images, GIFs, videos, links, colors and text, pin them to the cork and tie them together with red string.</p>
@@ -40,7 +40,7 @@ var ARTIGOS = [
     tipo: "Plugin",
     data: "2026-12-12",
     ext: ".zxp",
-    capa: "",
+    capa: "../media/lab/gravittas.jpg",
     resumo: "Free 2D physics for After Effects. Objects fall and collide, and the result becomes Position and Rotation keyframes.",
     corpo: `
       <p>Click <strong>Read comp</strong>, mark layers as <strong>Fall</strong> or <strong>Fixed</strong>, set gravity and wind, preview it live in the panel and click <strong>Apply keyframes</strong> to turn the result into regular keyframes. One undo reverts everything.</p>
@@ -60,7 +60,7 @@ var ARTIGOS = [
     tipo: "Plugin",
     data: "2026-11-28",
     ext: ".aex",
-    capa: "",
+    capa: "../media/lab/varstroke.jpg",
     resumo: "Illustrator's Width Tool, but animated. Shape the thickness of a stroke right in the comp. Currently in beta.",
     corpo: `
       <p>VarStroke draws a stroke along a mask and lets you change its width at any point by dragging handles in the comp. It also has a calligraphic pen mode.</p>
@@ -77,7 +77,7 @@ var ARTIGOS = [
     tipo: "Script",
     data: "2026-11-21",
     ext: ".jsx",
-    capa: "",
+    capa: "../media/lab/scale-composition.jpg",
     resumo: "Adobe's Scale Composition script, extended so strokes, shadows and glows from layer styles scale with the comp.",
     corpo: `
       <p>After Effects ships with a script that scales a whole comp — but layer styles don't follow. Scale a 1080p comp to 4K and every stroke, drop shadow and glow stays the same pixel size, so the design falls apart.</p>
