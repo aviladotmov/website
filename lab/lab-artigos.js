@@ -19,6 +19,7 @@ var ARTIGOS = [
     titulo: "Chipotle Studio",
     tipo: "Software",
     data: "2026-12-22",
+    ativo: false,
     ext: "DAW",
     capa: "",
     resumo: "A make-believe recording studio in the browser. It looks like the software big studios use, and it actually plays.",
@@ -135,17 +136,17 @@ var ARTIGOS = [
     titulo: "Animov Studio",
     tipo: "Software",
     data: "2026-11-19",
-    ext: ".mov",
+    ext: ".animov",
     capa: "",
     capaVideo: "https://vimeo.com/1248240420/e4118c0759?share=copy",
     resumo: "A new suite \"narrative first\"",
     corpo: `
-      <p>I scanned these grains from leftover film stock while testing a look for a music video. They loop seamlessly and come in 4K ProRes 422.</p>
-      <div class="baixar" data-cta="link"><a href="avila.mov/lab/anima" target="_blank" rel="noopener">Acessar Animov<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
-      <h3>What's inside</h3>
-      <ul><li>6 × 16mm (fine, medium, heavy)</li><li>6 × 35mm (fine, medium, heavy)</li><li>Premiere and After Effects compatible</li></ul>
-      <h3>How to use</h3>
-      <p>Put the clip on the top track, set the blend mode to <code>Overlay</code> or <code>Soft Light</code> and lower opacity to taste.</p>
+      <p>Animov Studio is where I build the story before the edit. It takes you from storyboard to animatic: put the frames in order, set the timing, record a guide voice-over and watch the film before producing it.</p>
+      <div class="baixar" data-cta="link"><a href="/lab/anima/" target="_blank" rel="noopener">Open Animov Studio<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      <h3>What it does</h3>
+      <ul><li><strong>Storyboard</strong> — paste images and GIFs, keep several versions of each scene, or import a PDF, PowerPoint or Keynote</li><li><strong>Animatic</strong> — time the scenes on a timeline with audio, and record a guide voice-over while the film plays</li><li><strong>Script</strong> — paste it in and get one card per row</li><li><strong>Export</strong> — a storyboard PDF for approval, an MP4, or an XML to keep editing in Premiere or DaVinci</li></ul>
+      <h3>Good to know</h3>
+      <ul><li>Runs in the browser and works best in Google Chrome.</li><li>Nothing is uploaded: your files stay on your computer, and projects save as a single <code>.animov</code> file. Videos and files over 40 MB are linked, not copied into it.</li><li>It's in beta, so back up your files.</li></ul>
     `
   },
 
