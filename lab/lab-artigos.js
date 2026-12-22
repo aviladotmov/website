@@ -118,7 +118,7 @@ var ARTIGOS = [
     tipo: "Software",
     data: "2026-11-19",
     ext: ".animov",
-    capa: "",
+    capa: "../media/lab/animov.jpg",
     capaVideo: "https://vimeo.com/1248240420/e4118c0759?share=copy",
     resumo: "Build the story before the edit: from storyboard to animatic, in your browser.",
     corpo: `
