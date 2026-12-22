@@ -15,6 +15,46 @@ var LAB_DATA = { build: 12, salvo: "2026-11-21", editor: "0.5.0" };
 var ARTIGOS = [
 
   {
+    slug: "hiddendaw",
+    titulo: "HiddenDAW",
+    tipo: "Software",
+    data: "2026-12-22",
+    ext: "DAW",
+    capa: "../media/lab/hiddendaw.jpg",
+    resumo: "A music timeline with the software taken away. Just the tracks, a playhead and a black screen.",
+    corpo: `
+      <p>Most of an audio program is buttons. HiddenDAW hides all of them and leaves the part I like to look at: the clips, the waveforms and the playhead running through them. There's a real song inside, already cut, and you can edit it.</p>
+      <div class="baixar" data-cta="link"><a href="/lab/HiddenDAW/" target="_blank" rel="noopener">Open HiddenDAW<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      <h3>What it does</h3>
+      <ul><li><strong>Plays</strong> — the board follows the playhead, and the mouse cursor hides while the song runs</li><li><strong>Moves like a canvas</strong> — zoom with the wheel, drag with the wheel button</li><li><strong>Edits</strong> — cut, join, move, trim, fade, change the volume and rename clips, with undo</li></ul>
+      <h3>How to use</h3>
+      <p>Best on a computer with a mouse. Press <code>Space</code> to play, <code>F</code> to see the whole song, <code>C</code> for the blade and <code>H</code> for every shortcut.</p>
+      <h3>Good to know</h3>
+      <ul><li>It only plays the song that comes with it, for now.</li><li>Your edits stay in your browser. To go back to my cut, press <code>H</code> and click <em>Restore original cut</em>.</li><li>There's no export yet.</li></ul>
+    `
+  },
+
+  {
+    slug: "jalapeno-studio",
+    titulo: "Jalapeno Studio",
+    tipo: "Software",
+    data: "2026-12-22",
+    ext: "DAW",
+    capa: "../media/lab/jalapeno.jpg",
+    resumo: "A make-believe recording studio in the browser. It looks like the software big studios use, and it actually plays.",
+    corpo: `
+      <p>I needed a professional-looking multitrack session on screen without opening a real one. Jalapeno Studio is that: a fictional audio workstation with a real song loaded, stem by stem.</p>
+      <div class="baixar" data-cta="link"><a href="/lab/jalapeno/" target="_blank" rel="noopener">Open Jalapeno Studio<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      <h3>What works</h3>
+      <ul><li><strong>The mix</strong> — faders, pan, mute, solo and EQ change what you hear, and the meters follow the audio</li><li><strong>The timeline</strong> — move, trim, split and duplicate clips, with undo</li><li><strong>The names</strong> — double-click a track, a clip or the session title to rename it</li></ul>
+      <h3>What's just for show</h3>
+      <ul><li>Recording draws a new take on screen, but it never touches your microphone</li><li>Bounce runs a progress bar and saves nothing</li></ul>
+      <h3>How to use</h3>
+      <p>Best on a computer. Press <code>Space</code> to play, <code>R</code> then <code>Space</code> to record, and <code>F1</code>, <code>F2</code>, <code>F3</code> to switch views.</p>
+    `
+  },
+
+  {
     slug: "madboard",
     titulo: "MadBoard",
     tipo: "Software",
@@ -128,27 +168,6 @@ var ARTIGOS = [
       <ul><li><strong>Storyboard</strong> — paste images and GIFs, keep several versions of each scene, or import a PDF, PowerPoint or Keynote</li><li><strong>Animatic</strong> — time the scenes on a timeline with audio, and record a guide voice-over while the film plays</li><li><strong>Script</strong> — paste it in and get one card per row</li><li><strong>Export</strong> — a storyboard PDF for approval, an MP4, or an XML to keep editing in Premiere or DaVinci</li></ul>
       <h3>Good to know</h3>
       <ul><li>Runs in the browser and works best in Google Chrome.</li><li>Nothing is uploaded: your files stay on your computer, and projects save as a single <code>.animov</code> file. Videos and files over 40 MB are linked, not copied into it.</li><li>It's in beta, so back up your files.</li></ul>
-    `
-  },
-
-  {
-    slug: "jalapeno-studio",
-    titulo: "Jalapeno Studio",
-    tipo: "Software",
-    data: "2026-12-22",
-    ativo: false,
-    ext: "DAW",
-    capa: "",
-    resumo: "A make-believe recording studio in the browser. It looks like the software big studios use, and it actually plays.",
-    corpo: `
-      <p>I needed a professional-looking multitrack session on screen without opening a real one. Jalapeno Studio is that: a fictional audio workstation with a real song loaded, stem by stem.</p>
-      <div class="baixar" data-cta="link"><a href="/JalapenoStudio/" target="_blank" rel="noopener">Open Jalapeno Studio<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
-      <h3>What works</h3>
-      <ul><li><strong>The mix</strong> — faders, pan, mute, solo and EQ change what you hear, and the meters follow the audio</li><li><strong>The timeline</strong> — move, trim, split and duplicate clips, with undo</li><li><strong>The names</strong> — double-click a track, a clip or the session title to rename it</li></ul>
-      <h3>What's just for show</h3>
-      <ul><li>Recording draws a new take on screen, but it never touches your microphone</li><li>Bounce runs a progress bar and saves nothing</li></ul>
-      <h3>How to use</h3>
-      <p>Best on a computer. Press <code>Space</code> to play, <code>R</code> then <code>Space</code> to record, and <code>F1</code>, <code>F2</code>, <code>F3</code> to switch views.</p>
     `
   },
 
