@@ -15,6 +15,43 @@ var LAB_DATA = { build: 12, salvo: "2026-11-21", editor: "0.5.0" };
 var ARTIGOS = [
 
   {
+    slug: "chipotle-studio",
+    titulo: "Chipotle Studio",
+    tipo: "Software",
+    data: "2026-12-22",
+    ext: "DAW",
+    capa: "",
+    resumo: "A make-believe recording studio in the browser. It looks like the software big studios use, and it actually plays.",
+    corpo: `
+      <p>I needed a professional-looking multitrack session on screen without opening a real one. Chipotle Studio is that: a fictional audio workstation with a real song loaded, stem by stem.</p>
+      <div class="baixar" data-cta="link"><a href="/lab/ChipotleStudio/" target="_blank" rel="noopener">Open Chipotle Studio<svg class="dl" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      <h3>What works</h3>
+      <ul><li><strong>The mix</strong> — faders, pan, mute, solo and EQ change what you hear, and the meters follow the audio</li><li><strong>The timeline</strong> — move, trim, split and duplicate clips, with undo</li><li><strong>The names</strong> — double-click a track, a clip or the session title to rename it</li></ul>
+      <h3>What's just for show</h3>
+      <ul><li>Recording draws a new take on screen, but it never touches your microphone</li><li>Bounce runs a progress bar and saves nothing</li></ul>
+      <h3>How to use</h3>
+      <p>Best on a computer. Press <code>Space</code> to play, <code>R</code> then <code>Space</code> to record, and <code>F1</code>, <code>F2</code>, <code>F3</code> to switch views.</p>
+    `
+  },
+
+  {
+    slug: "varstroke",
+    titulo: "VarStroke — variable width stroke for After Effects",
+    tipo: "Plugin",
+    data: "2026-12-22",
+    ext: ".aex",
+    capa: "",
+    resumo: "Illustrator's Width Tool, but animated. Shape the thickness of a stroke right in the comp. Currently in beta.",
+    corpo: `
+      <p>VarStroke draws a stroke along a mask and lets you change its width at any point by dragging handles in the comp. It also has a calligraphic pen mode.</p>
+      <h3>What it does</h3>
+      <ul><li><strong>Width points</strong> — add, slide and resize them directly on the path, one at a time or as a group</li><li><strong>Uneven edges</strong> — pull just one side of the stroke when you need to</li><li><strong>Animation</strong> — every width point can be keyframed</li><li><strong>Finish</strong> — caps, joins, trim and taper</li></ul>
+      <h3>Status</h3>
+      <p>In beta with a small group of testers. The download will be posted here when it's ready.</p>
+    `
+  },
+
+  {
     slug: "madboard",
     titulo: "MadBoard",
     tipo: "Software",
@@ -80,6 +117,7 @@ var ARTIGOS = [
     titulo: "Captions ⇄ MOGRT — Premiere plugin (cópia)",
     tipo: "Plugin",
     data: "2026-11-21",
+    ativo: false,
     ext: "UXP",
     capa: "",
     resumo: "Convert a caption track into Motion Graphics text layers (and back) without retyping a word.",
